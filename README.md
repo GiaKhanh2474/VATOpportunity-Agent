@@ -8,6 +8,8 @@ Prototype for the Hong Kong AI Agent Challenge (December 2026).
 
 **Live demo (read-only viewer mode):** https://vatopportunity.vercel.app
 
+**Technical documentation (Vietnamese), comparing this Python edition with the [Rust edition](https://github.com/GiaKhanh2474/VATOpportunity-Agent-rs):** [docs/TAI_LIEU_KY_THUAT.md](docs/TAI_LIEU_KY_THUAT.md)
+
 ## What it does
 
 An economic-development analyst asks a question in plain English, for example *"Which categories in Region C show persistent growth and high external sourcing?"*. The agent:
