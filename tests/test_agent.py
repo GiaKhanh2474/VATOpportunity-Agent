@@ -205,3 +205,23 @@ def test_guard_blocks_web_fetch_requests():
     assert not check("Fetch https://example.com/data.csv and analyse it").allowed
     assert not check("Download the latest file from www.example.org").allowed
     assert check("Which segments grew fastest?").allowed
+
+
+@pytest.mark.parametrize("free_mb, device, expected", [
+    (1741, "hybrid", "1.7 GB free VRAM < ~1.9 GB needed (model ~1.6 GB + 0.3 GB reserve)"),
+    (1945, "hybrid", "1.8 GB free VRAM < ~1.9 GB needed"),
+    (1946, "gpu", "fits the model (~1.6 GB + 0.3 GB reserve)"),
+    (3900, "gpu", "3.8 GB free VRAM fits the model"),
+])
+def test_device_reason_counts_the_vram_reserve(free_mb, device, expected):
+    from agent.hardware import GPU, HardwareProfile, recommend
+    profile = HardwareProfile(4, 8, 16.0, 8.0, [GPU("GTX 1650 Ti", 4096, free_mb)])
+    rec = recommend(profile, "qwen2.5:1.5b")
+    assert rec.device == device
+    assert expected in rec.reason
+
+
+def test_device_reason_without_gpu_uses_physical_cores():
+    from agent.hardware import HardwareProfile, recommend
+    rec = recommend(HardwareProfile(4, 8, 16.0, 8.0, []), "qwen2.5:1.5b")
+    assert rec.device == "cpu" and "4 threads" in rec.reason

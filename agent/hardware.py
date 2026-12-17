@@ -8,6 +8,7 @@ Recommendations follow the memory budget of the machine:
 """
 from __future__ import annotations
 
+import math
 import os
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ MODEL_FOOTPRINT_GB = {
     "qwen2.5:3b": 2.6,
     "qwen2.5:7b": 5.4,
 }
+VRAM_RESERVE_GB = 0.3
 
 
 @dataclass
@@ -93,6 +95,7 @@ def probe() -> HardwareProfile:
 def recommend(profile: HardwareProfile, preferred_model: str, device_pref: str = "auto",
               num_ctx: int = 4096) -> RuntimeRecommendation:
     need = MODEL_FOOTPRINT_GB.get(preferred_model, 2.0)
+    required = round(need + VRAM_RESERVE_GB, 1)
     gpu = profile.best_gpu
     free_gb = (gpu.free_mb / 1024) if gpu else 0.0
     threads = max(1, profile.cpu_physical)
@@ -100,10 +103,12 @@ def recommend(profile: HardwareProfile, preferred_model: str, device_pref: str =
         why = "No NVIDIA GPU detected" if gpu is None else "CPU forced by configuration"
         return RuntimeRecommendation("cpu", preferred_model, threads, num_ctx, 256,
                                      f"{why}: CPU inference with {threads} threads (one per physical core).")
-    if free_gb >= need + 0.3:
+    if free_gb >= required:
         return RuntimeRecommendation("gpu", preferred_model, threads, num_ctx, 512,
                                      f"{gpu.name}: {free_gb:.1f} GB free VRAM fits the model "
-                                     f"(~{need:.1f} GB): all layers on GPU.")
+                                     f"(~{need:.1f} GB + {VRAM_RESERVE_GB:.1f} GB reserve): all layers on GPU.")
+    shown_free = math.floor(free_gb * 10) / 10
     return RuntimeRecommendation("hybrid", preferred_model, threads, num_ctx, 512,
-                                 f"{gpu.name}: {free_gb:.1f} GB free VRAM < ~{need:.1f} GB needed: "
-                                 f"Ollama offloads as many layers as fit and runs the rest on {threads} CPU threads.")
+                                 f"{gpu.name}: {shown_free:.1f} GB free VRAM < ~{required:.1f} GB needed "
+                                 f"(model ~{need:.1f} GB + {VRAM_RESERVE_GB:.1f} GB reserve): Ollama offloads as "
+                                 f"many layers as fit and runs the rest on {threads} CPU threads.")
