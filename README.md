@@ -6,6 +6,8 @@
 
 Prototype for the Hong Kong AI Agent Challenge (December 2026).
 
+**Live demo (read-only viewer mode):** https://vatopportunity.vercel.app
+
 ## What it does
 
 An economic-development analyst asks a question in plain English, for example *"Which categories in Region C show persistent growth and high external sourcing?"*. The agent:

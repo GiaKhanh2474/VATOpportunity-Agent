@@ -3,9 +3,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "memory": 1024,
       "includeFiles": "{agent,analytics,config,reports,web}/**,data/synthetic_vat_invoices.csv,data/dataset_manifest.json,data/truth_manifest.json"
     }
-  },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  }
 }

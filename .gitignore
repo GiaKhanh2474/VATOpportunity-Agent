@@ -9,3 +9,5 @@ exports/
 data/datasets/
 .vercel
 eval/results/*.jsonl
+
+.vercel
