@@ -1,0 +1,12 @@
+# Local LLM runtime (Ollama). Nothing is sent to a cloud API.
+backend: ollama
+host: http://127.0.0.1:11434
+# Light model for planning and short explanations (Q4_K_M, ~1 GB). Fits fully in 4 GB VRAM.
+model: qwen2.5:1.5b
+# auto: Ollama places as many layers on the GPU as fit, rest on CPU. gpu | cpu to force.
+device: auto
+num_ctx: 4096
+max_output_tokens: 600
+planner_max_tokens: 380
+keep_alive: 30m
+timeout_seconds: 60

@@ -1,0 +1,20 @@
+# Public data dictionary: allowed codes for regions and product categories (fictional).
+# This is the only taxonomy the agent and tools see. It contains no planted-pattern information.
+regions:
+  A: "Region A"
+  B: "Region B"
+  C: "Region C"
+  D: "Region D"
+  E: "Region E"
+  F: "Region F"
+categories:
+  H: {name: "Home Furnishings",      unit: "pieces"}
+  J: {name: "Industrial Fasteners",  unit: "boxes"}
+  K: {name: "Packaged Foods",        unit: "cases"}
+  L: {name: "Logistics Services",    unit: "jobs"}
+  M: {name: "Medical Consumables",   unit: "packs"}
+  N: {name: "Electrical Components", unit: "units"}
+  P: {name: "Precision Instruments", unit: "units"}
+  W: {name: "Workwear & Textiles",   unit: "pieces"}
+currency: "CNY (synthetic)"
+statuses: [valid, cancelled, credit]

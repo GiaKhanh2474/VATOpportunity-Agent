@@ -1,0 +1,10 @@
+.venv
+.env
+runs
+tests
+eval
+exports
+.pytest_cache
+**/__pycache__
+data/samples
+data/datasets

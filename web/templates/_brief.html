@@ -1,0 +1,37 @@
+<table>
+  <tbody>
+    <tr><th>Run ID</th><td>{{ run.run_id }}</td><th>Created</th><td>{{ run.created_at }}</td></tr>
+    <tr><th>Question</th><td colspan="3">{{ run.question }}</td></tr>
+    <tr><th>Dataset version</th><td>{{ run.dataset_version }}</td><th>Metric version</th><td>{{ run.metric_version }}</td></tr>
+    <tr><th>Planner</th><td>{{ run.plan_source or "policy guard" }}</td><th>Model</th><td>{{ run.model }}</td></tr>
+    <tr><th>Review status</th><td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td><th>Prompt version</th><td class="small">{{ run.prompt_version }}</td></tr>
+  </tbody>
+</table>
+<h2>1. Conclusion</h2>
+<p>{{ b.summary }}</p>
+{% if findings %}
+<h2>2. Findings</h2>
+<table>
+  <thead><tr><th>Segment</th><th>Signals and verified values</th><th>Evidence</th></tr></thead>
+  <tbody>
+  {% for f in findings %}
+    <tr><td>{{ f.label }}</td>
+        <td>{% for item in f.facts %}<b>{{ signal_label.get(item.ev.tool, item.ev.tool) }}</b>: {{ item.facts|join("; ") }}<br>{% endfor %}</td>
+        <td>{% for item in f.facts %}<span class="chip" data-evidence="{{ item.ev.evidence_id }}">{{ item.ev.evidence_id }}</span><br>{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if b.narrative_findings %}
+<h3>Interpretation</h3>
+<ul class="facts">{% for nf in b.narrative_findings %}<li>{{ nf.interpretation }}{% if nf.uncertainty %} <span class="muted">({{ nf.uncertainty }})</span>{% endif %} <span class="small muted">{{ nf.evidence_ids|join(", ") }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if b.next_steps %}<h2>3. Suggested corroboration</h2><ul class="facts">{% for s in b.next_steps %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+<h2>4. Limitations</h2>
+<ul class="facts">{% for s in b.limitations %}<li>{{ s }}</li>{% endfor %}</ul>
+<h2>5. Provenance</h2>
+<ol class="small">{% for s in run.trace %}<li><b>{{ s.state }}</b> [{{ s.status }}] {{ s.detail }}</li>{% endfor %}</ol>
+{% if run.verification %}<p class="small">Verification: {{ run.verification.checked_metrics }} metrics recomputed, {{ run.verification.independent_checks }} independent checks, {{ run.verification.issues|length }} issue(s).</p>{% endif %}
+<h2>6. Reviewer opinion</h2>
+<p>{{ b.opinion or "(no opinion recorded)" }}</p>
+{% if b.reviewer %}<p class="small muted">{{ b.status }} · {{ b.reviewer }} · {{ b.reviewed_at }}</p>{% endif %}

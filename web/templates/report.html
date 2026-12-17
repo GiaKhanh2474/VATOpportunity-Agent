@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Brief {{ run.run_id }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/reports">Reports & Review</a> › {{ run.run_id }}</div>
+<h1>{{ b.title }}</h1>
+<p class="no-print">
+  <a class="btn secondary" href="/reports/{{ run.run_id }}/export.docx">Export DOCX</a>
+  <a class="btn secondary" href="/reports/{{ run.run_id }}/export.html">Export HTML</a>
+  <button class="btn secondary" type="button" onclick="window.print()">Print</button>
+</p>
+<div class="grid2">
+  <section class="panel">{% include "_brief.html" %}</section>
+  <section class="panel no-print">
+    <h2>Review</h2>
+    <p>Current status <span class="badge status-{{ b.status }}">{{ b.status }}</span></p>
+    {% if role == "admin" %}
+    <form method="post" action="/reports/{{ run.run_id }}/review">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="status">Decision</label>
+      <select id="status" name="status">{% for s in ["Draft", "Submitted", "Approved", "Rejected"] %}<option {{ 'selected' if s == b.status else '' }}>{{ s }}</option>{% endfor %}</select>
+      <label for="opinion" style="margin-top:8px">Reviewer opinion</label>
+      <textarea id="opinion" name="opinion" maxlength="2000" placeholder="Record what was checked and why the brief is approved or rejected.">{{ b.opinion }}</textarea>
+      <p><button class="btn" type="submit">Save decision</button></p>
+    </form>
+    {% else %}
+      <p class="muted">Viewers can read and export briefs. Recording a decision requires administrator sign-in.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

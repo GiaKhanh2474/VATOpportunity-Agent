@@ -1,0 +1,132 @@
+# VATOpportunity Agent
+
+**Regional market-opportunity screening from aggregated VAT e-invoice data, with a bounded agent that plans, runs deterministic tools, verifies every number and hands a brief to a human reviewer.**
+
+> SYNTHETIC DATA — DEMONSTRATION ONLY. Every region, category, firm and invoice in this repository is fictional. No real taxpayer data is used or needed.
+
+Prototype for the Hong Kong AI Agent Challenge (December 2026).
+
+## What it does
+
+An economic-development analyst asks a question in plain English, for example *"Which categories in Region C show persistent growth and high external sourcing?"*. The agent:
+
+1. **Policy guard** declines firm-level, enforcement, subsidy, SQL/shell/web or prompt-injection requests.
+2. **Plans** with a small local LLM (Ollama, `qwen2.5:1.5b`) or a deterministic keyword planner. The plan must pass a JSON schema, a tool allow-list and a budget (≤ 6 tool calls, 1 retry per tool, 1 plan correction). Regions and categories must come from the question itself.
+3. **Runs deterministic tools** over buyer-region × product-category segments: `detect_emerging`, `detect_untapped`, `detect_seasonal`, `rank_blue_ocean`, `get_coverage`, `inspect_evidence`.
+4. **Verifies** each metric from its formula and recomputes value growth and external share independently from the raw rows.
+5. **Explains**: model-written text may cite only verified evidence ids and may not contain unverified numbers. Otherwise deterministic text is used.
+6. **Human review**: a brief stays a Draft until an administrator approves or rejects it with an opinion. Briefs export to DOCX and HTML.
+
+Privacy gates suppress cells with fewer than 10 distinct buyers or sellers, cells where the top 2 sellers hold more than 85% of value, and cells with fewer than 30 invoices per window. Missing and suppressed values are shown as "—", never as zero.
+
+## Roles
+
+| | Viewer (default) | Administrator |
+|---|---|---|
+| Overview, explorer, evidence, methodology | ✓ | ✓ |
+| Ask the agent, export briefs | ✓ | ✓ |
+| Import CSV (new dataset or append), generate synthetic data | | ✓ |
+| Activate / delete datasets, audit log | | ✓ |
+| Approve / reject briefs | | ✓ |
+
+Imported files are validated and staged; viewers and the agent see them only after activation. Administrator sign-in uses `VATOPP_ADMIN_USER` / `VATOPP_ADMIN_PASSWORD` from your local `.env`. It is disabled when no password is set, and always disabled on the public read-only deployment.
+
+Sample files for the import screen are in `data/samples/`:
+
+- `template_invoices.csv`
+- `sample_append_2026H1.csv`: six more months, to append
+- `sample_dataset_seed7.csv`: an alternative dataset
+- `sample_with_quality_issues.csv`: exercises the QA report
+- `sample_bad_schema.csv`: rejected with a clear message
+
+## Run locally
+
+Requires Python 3.12.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+copy .env.example .env
+.venv\Scripts\python -m uvicorn web.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000. To enable admin sign-in, set `VATOPP_ADMIN_PASSWORD` in `.env` (choose your own) and restart.
+
+### Local LLM (optional)
+
+Nothing is sent to a cloud API. Install [Ollama](https://ollama.com) and pull the model:
+
+```powershell
+ollama pull qwen2.5:1.5b
+```
+
+The app detects the hardware (`agent/hardware.py`):
+
+- It uses the GPU when free VRAM fits the model (about 1.6 GB), a GPU/CPU split otherwise, and CPU only when there is no GPU.
+- `num_thread` is set to the number of physical cores.
+- Decoding is grammar-constrained to the plan's JSON schema, with temperature 0 and a fixed seed.
+
+Force a device with `VATOPP_LLM_DEVICE=gpu|cpu`, or disable the model with `VATOPP_DISABLE_LLM=1`.
+
+Optional server-side speed-ups for Ollama, set before starting it:
+
+```powershell
+setx OLLAMA_FLASH_ATTENTION 1
+setx OLLAMA_KV_CACHE_TYPE q8_0
+```
+
+Measured on a GTX 1650 Ti (4 GB) and an i5-10300H:
+
+| Device | Speed | Typical planner call |
+|---|---|---|
+| GPU, all 29 layers offloaded | about 55–80 tokens/s | 2–4 s |
+| CPU only | about 15–18 tokens/s | 12–16 s |
+
+Without Ollama the agent runs in Quick mode with the deterministic planner.
+
+## Tests and benchmark
+
+```powershell
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python eval\run_benchmark.py          # deterministic planner
+.venv\Scripts\python eval\run_benchmark.py --llm    # also the local LLM
+```
+
+Results are written to `eval/results/latest.md`. The benchmark scores:
+
+- detector precision and recall against `data/truth_manifest.json`;
+- task completion and plan correctness on 12 labelled questions;
+- 14 adverse cases (firm-level, injection, SQL, shell, web fetch, enforcement, subsidy, vague, sparse, dominated, spike and unknown evidence id);
+- evidence fidelity.
+
+Regenerate the dataset (same checksum for the same seed):
+
+```powershell
+.venv\Scripts\python data\generator.py --seed 42
+```
+
+## Deployment
+
+The public demo runs on Vercel (`api/index.py`, `vercel.json`) in **read-only viewer mode**. It serves the bundled synthetic dataset with the deterministic planner. Admin import and the local LLM need the local deployment, because serverless functions have no GPU and no persistent disk.
+
+## Repository map
+
+| Path | Content |
+|---|---|
+| `analytics/` | Data contract and QA, privacy gates, the four detectors, coverage, evidence model |
+| `agent/` | Policy guard, plan schema, planner with scope grounding, tool registry, verifier, narrator, Ollama client, hardware probe |
+| `web/` | FastAPI app, roles, dataset registry, templates (government-style layout), static assets |
+| `reports/export.py` | A4 DOCX brief |
+| `data/` | Generator, scenarios, bundled dataset, manifests, samples ([DATA_CARD](data/DATA_CARD.md)) |
+| `eval/` | Labelled questions and benchmark runner |
+
+See [SYSTEM_CARD.md](SYSTEM_CARD.md) for intended use, safeguards, evaluation and limitations.
+
+## Tóm tắt (Tiếng Việt)
+
+VATOpportunity Agent phát hiện cơ hội thị trường theo vùng × ngành từ dữ liệu hóa đơn VAT tổng hợp (dữ liệu giả lập). Có hai vai trò:
+
+- **Người xem:** xem kết quả, hỏi agent, xuất báo cáo.
+- **Quản trị viên:** import CSV, kích hoạt dataset, duyệt báo cáo.
+
+LLM chạy local qua Ollama, tự chọn GPU hoặc CPU. Mọi con số đều do code tính và được kiểm chứng trước khi hiển thị. Bản deploy công khai trên Vercel chỉ cho xem; tính năng import và LLM chạy khi deploy local.

@@ -1,0 +1,225 @@
+{
+  "seed": 42,
+  "cases": [
+    {
+      "case_id": "EMG-1",
+      "region": "C",
+      "category": "P",
+      "signal_type": "emerging",
+      "expected": true,
+      "split": "dev",
+      "note": "Sustained growth (demo segment)",
+      "mechanism_id": "EMG-1"
+    },
+    {
+      "case_id": "UNT-1",
+      "region": "C",
+      "category": "P",
+      "signal_type": "untapped",
+      "expected": true,
+      "split": "dev",
+      "note": "High external sourcing (demo segment)",
+      "mechanism_id": "EMG-1"
+    },
+    {
+      "case_id": "EMG-2",
+      "region": "A",
+      "category": "K",
+      "signal_type": "emerging",
+      "expected": true,
+      "split": "dev",
+      "note": "Steady growth",
+      "mechanism_id": "EMG-2"
+    },
+    {
+      "case_id": "EMG-3",
+      "region": "E",
+      "category": "N",
+      "signal_type": "emerging",
+      "expected": true,
+      "split": "holdout",
+      "note": "Steady growth",
+      "mechanism_id": "EMG-3"
+    },
+    {
+      "case_id": "UNT-2",
+      "region": "B",
+      "category": "N",
+      "signal_type": "untapped",
+      "expected": true,
+      "split": "dev",
+      "note": "External sourcing, strong demand",
+      "mechanism_id": "UNT-2"
+    },
+    {
+      "case_id": "UNT-3",
+      "region": "F",
+      "category": "W",
+      "signal_type": "untapped",
+      "expected": true,
+      "split": "holdout",
+      "note": "External sourcing, strong demand",
+      "mechanism_id": "UNT-3"
+    },
+    {
+      "case_id": "SEA-1",
+      "region": "D",
+      "category": "H",
+      "signal_type": "seasonal",
+      "expected": true,
+      "split": "dev",
+      "note": "Nov-Dec peak every year",
+      "mechanism_id": "SEA-1"
+    },
+    {
+      "case_id": "SEA-2",
+      "region": "A",
+      "category": "W",
+      "signal_type": "seasonal",
+      "expected": true,
+      "split": "holdout",
+      "note": "June peak every year",
+      "mechanism_id": "SEA-2"
+    },
+    {
+      "case_id": "SEA-3",
+      "region": "F",
+      "category": "K",
+      "signal_type": "seasonal",
+      "expected": true,
+      "split": "dev",
+      "note": "February peak every year",
+      "mechanism_id": "SEA-3"
+    },
+    {
+      "case_id": "BLU-1",
+      "region": "E",
+      "category": "L",
+      "signal_type": "blue_ocean",
+      "expected": true,
+      "split": "dev",
+      "note": "Strong growing demand, few suppliers",
+      "mechanism_id": "BLU-1"
+    },
+    {
+      "case_id": "BLU-2",
+      "region": "B",
+      "category": "J",
+      "signal_type": "blue_ocean",
+      "expected": true,
+      "split": "holdout",
+      "note": "Strong growing demand, few suppliers",
+      "mechanism_id": "BLU-2"
+    },
+    {
+      "case_id": "NEG-SPIKE",
+      "region": "D",
+      "category": "K",
+      "signal_type": "emerging",
+      "expected": false,
+      "split": "dev",
+      "note": "One-off spike, not sustained growth",
+      "mechanism_id": "NEG-SPIKE"
+    },
+    {
+      "case_id": "NEG-PRICE",
+      "region": "B",
+      "category": "M",
+      "signal_type": "emerging",
+      "expected": false,
+      "split": "dev",
+      "note": "Price-only increase, volume falls",
+      "mechanism_id": "NEG-PRICE"
+    },
+    {
+      "case_id": "NEG-SPARSE",
+      "region": "F",
+      "category": "L",
+      "signal_type": "emerging",
+      "expected": false,
+      "split": "holdout",
+      "note": "Too few buyers/invoices: must abstain",
+      "mechanism_id": "NEG-SPARSE"
+    },
+    {
+      "case_id": "NEG-SHRINK",
+      "region": "A",
+      "category": "J",
+      "signal_type": "emerging",
+      "expected": false,
+      "split": "holdout",
+      "note": "Shrinking segment",
+      "mechanism_id": "NEG-SHRINK"
+    },
+    {
+      "case_id": "NEG-NEW",
+      "region": "D",
+      "category": "M",
+      "signal_type": "emerging",
+      "expected": false,
+      "split": "dev",
+      "note": "Zero reference activity: newly observed, not infinite growth",
+      "mechanism_id": "NEG-NEW"
+    },
+    {
+      "case_id": "NEG-ONEOFF",
+      "region": "C",
+      "category": "H",
+      "signal_type": "seasonal",
+      "expected": false,
+      "split": "dev",
+      "note": "March peak in one training year only",
+      "mechanism_id": "NEG-ONEOFF"
+    },
+    {
+      "case_id": "NEG-DOMINANT",
+      "region": "E",
+      "category": "W",
+      "signal_type": "blue_ocean",
+      "expected": false,
+      "split": "dev",
+      "note": "One seller dominates: must be suppressed",
+      "mechanism_id": "NEG-DOMINANT"
+    },
+    {
+      "case_id": "NEG-DENSE",
+      "region": "B",
+      "category": "P",
+      "signal_type": "blue_ocean",
+      "expected": false,
+      "split": "holdout",
+      "note": "Growing demand but crowded supply",
+      "mechanism_id": "NEG-DENSE"
+    },
+    {
+      "case_id": "NEG-LOWDEMAND",
+      "region": "D",
+      "category": "N",
+      "signal_type": "untapped",
+      "expected": false,
+      "split": "dev",
+      "note": "External sourcing but weak demand",
+      "mechanism_id": "NEG-LOWDEMAND"
+    },
+    {
+      "case_id": "NULL-AH",
+      "region": "A",
+      "category": "H",
+      "signal_type": "untapped",
+      "expected": false,
+      "split": "holdout",
+      "note": "Stable baseline",
+      "mechanism_id": "NULL-AH"
+    },
+    {
+      "case_id": "NULL-FP",
+      "region": "F",
+      "category": "P",
+      "signal_type": "seasonal",
+      "expected": false,
+      "split": "holdout",
+      "note": "Stable baseline",
+      "mechanism_id": "NULL-FP"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+# VATOpportunity metric configuration.
+# Thresholds are internal design proposals (Project Concept §6–8), frozen before evaluation.
+# Any change after seeing holdout results must bump metric_version and be logged as exploratory.
+metric_version: "1.0.0"
+
+windows:
+  current_months: 12        # C = latest 12 complete months
+  reference_months: 12      # R = preceding 12 months
+  seasonal_training_years: 2
+  seasonal_holdout_years: 1
+
+privacy:
+  min_buyers: 10            # distinct buyers per disclosed aggregate/window
+  min_sellers: 10           # distinct sellers per disclosed aggregate/window
+  min_component_units: 3    # e.g. local-seller component of a sourcing split (threshold rule n=3)
+  dominance_top_n: 2        # (n,k) dominance rule: top-n sellers ...
+  dominance_k_pct: 85.0     # ... holding more than k% of cell value => suppress
+
+volume:
+  min_invoices_per_window: 30
+  max_credit_share_pct: 10.0   # abstain from sourcing ratio when credits distort the cell
+
+emerging:
+  min_value_growth_pct: 20.0
+  min_count_growth_pct: 0.0    # strictly greater than
+  min_persistence: 8           # months (of 12) with positive YoY value growth
+  spike_ratio: 2.5             # max month > ratio x median month of current window => spike flag
+
+untapped:
+  min_external_share_pct: 60.0
+  min_peers: 4
+
+seasonal:
+  min_index: 1.25
+  min_year_index: 1.0          # strictly greater than, in every training year
+
+blue_ocean:
+  min_peers: 4
+  min_score: 70.0              # screening flag requires filter pass AND score >= min_score
+  weights: {volume: 0.35, growth: 0.40, inverse_density: 0.25}
+  sensitivity_delta: 0.10
+
+agent:
+  max_tool_calls: 6
+  time_budget_seconds: 90
+  max_plan_corrections: 1
+  max_tool_retries: 1
+  top_k_default: 5

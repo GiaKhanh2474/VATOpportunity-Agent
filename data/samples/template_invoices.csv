@@ -1,0 +1,5 @@
+invoice_id,line_id,invoice_date,buyer_id,seller_id,buyer_region,seller_region,product_category,quantity,net_amount,VAT_rate,VAT_amount,status
+INV-26H1-036259,1,2026-01-01,B-A-0125,S-A-0004,A,A,H,13,2394.36,0.13,311.27,valid
+INV-26H1-036259,2,2026-01-01,B-A-0125,S-A-0004,A,A,H,59,11147.59,0.13,1449.19,valid
+INV-26H1-036260,1,2026-01-01,B-A-0131,S-A-0013,A,A,K,30,3635.08,0.09,327.16,valid
+INV-26H1-036261,1,2026-01-01,B-A-0146,S-A-0014,A,A,K,34,3759.51,0.09,338.36,valid

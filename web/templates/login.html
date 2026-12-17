@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign-in{% endblock %}
+{% block content %}
+<div class="crumbs">Administrator sign-in</div>
+<h1>Administrator sign-in</h1>
+<section class="panel login">
+  {% if readonly %}
+    <p>This public demonstration is read-only. Data import and brief approval are available in a local deployment.</p>
+  {% elif not admin_enabled %}
+    <p>Administrator sign-in is disabled. Set <code>VATOPP_ADMIN_PASSWORD</code> in the local <code>.env</code> file and restart the app.</p>
+  {% else %}
+    {% if error == "invalid" %}<div class="notice err">Sign-in failed. Check the user name and password.</div>{% endif %}
+    {% if error == "locked" %}<div class="notice err">Too many failed attempts. Try again in a few minutes.</div>{% endif %}
+    <form method="post" action="/login">
+      <div class="field"><label for="username">User name</label><input id="username" type="text" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="small muted">Administrators can import and activate datasets, generate synthetic data and record review decisions. Viewers can browse, ask the agent and export briefs.</p>
+  {% endif %}
+</section>
+{% endblock %}

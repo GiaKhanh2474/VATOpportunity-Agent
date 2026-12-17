@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Evidence {{ ev.evidence_id }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/evidence">Evidence Library</a> › {{ ev.evidence_id }}</div>
+<h1>{{ region_label(ev.region) if ev.region != "ALL" else "All regions" }} · {{ category_label(ev.category) if ev.category != "ALL" else "all categories" }}</h1>
+<section class="panel">
+  {% include "_evidence_body.html" %}
+</section>
+{% endblock %}

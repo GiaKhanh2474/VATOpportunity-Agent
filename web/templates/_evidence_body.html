@@ -1,0 +1,40 @@
+<p>
+  <span class="badge {{ status }}">{{ {"candidate": "Candidate", "screened": "Screened out", "insufficient": "Insufficient evidence", "suppressed": "Suppressed"}[status] }}</span>
+  <span class="badge screened">{{ signal_label.get(ev.tool, ev.tool) }}</span>
+  {% if ev.rank %}<span class="badge screened">Rank {{ ev.rank }}</span>{% endif %}
+</p>
+<p class="small muted">Evidence <b>{{ ev.evidence_id }}</b> · dataset {{ ev.dataset_version }} · metric version {{ ev.metric_version }}<br>
+Current window {{ ev.windows.current[0] if ev.windows.current else "" }} → {{ ev.windows.current[1] if ev.windows.current else "" }}{% if ev.windows.reference %} · reference {{ ev.windows.reference[0] }} → {{ ev.windows.reference[1] }}{% endif %}</p>
+{% if suppressed %}
+  <div class="notice refused">This segment is suppressed: it has too few distinct buyers or sellers, or a few sellers dominate it. No value is shown, and the cell must not be read as zero.</div>
+{% else %}
+  <h3>Key values</h3>
+  <ul class="facts">{% for f in facts %}<li>{{ f }}</li>{% endfor %}</ul>
+  {% if series %}
+    <div class="chart small" data-chart='{{ series|tojson }}'></div>
+  {% endif %}
+  <h3>Metrics, formulas and inputs</h3>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">Value</th><th>Unit</th><th class="num">Numerator</th><th class="num">Denominator</th></tr></thead>
+    <tbody>
+    {% for m in ev.metrics %}
+      <tr><td>{{ m.label }}<br><span class="small muted">{{ m.formula }}</span></td>
+          <td class="num">{{ "{:,.2f}".format(m.value) }}</td><td class="small">{{ m.unit }}</td>
+          <td class="num">{{ "{:,.2f}".format(m.numerator) if m.numerator is not none else "—" }}</td>
+          <td class="num">{{ "{:,.2f}".format(m.denominator) if m.denominator is not none else "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if peers %}
+    <h3>Same category in other regions</h3>
+    <div class="chart small" data-chart='{{ {"kind": "peers", "rows": peers, "metric": "value"}|tojson }}'></div>
+  {% endif %}
+{% endif %}
+{% if ev.quality_flags %}<h3>Quality flags</h3><p>{% for f in ev.quality_flags %}<span class="badge flag">{{ f.replace("_", " ").lower() }}</span> {% endfor %}</p>{% endif %}
+{% if ev.reasons %}<h3>Why this status</h3><ul class="facts">{% for r in ev.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+{% if ev.caveats %}<h3>Caveats</h3><ul class="facts">{% for c in ev.caveats %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+{% if ev.trace %}
+<details><summary>Computation trace</summary>
+  <ol class="small">{% for t in ev.trace %}<li>{{ t.step if t.step is defined else "" }} {{ t.detail if t.detail is defined else t }}</li>{% endfor %}</ol>
+</details>
+{% endif %}

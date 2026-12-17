@@ -1,0 +1,4 @@
+<button class="btn secondary close" type="button" data-drawer-close aria-label="Close">Close ✕</button>
+<h2>{{ region_label(ev.region) if ev.region != "ALL" else "All regions" }} · {{ category_label(ev.category) if ev.category != "ALL" else "all categories" }}</h2>
+{% include "_evidence_body.html" %}
+<p><a class="btn" href="/evidence/{{ ev.evidence_id }}">Open full evidence page</a></p>

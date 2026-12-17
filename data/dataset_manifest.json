@@ -1,0 +1,13 @@
+{
+  "dataset": "synthetic_vat_invoices.csv",
+  "generator_version": "1.0.0",
+  "seed": 42,
+  "rows": 47208,
+  "sha256": "3241d22da0403416610039abf0a7e0cf92ab2742956723f91bb42bd84e0f404a",
+  "scenarios_sha256": "a5583f1e6fc7c9a5252eb14570b00ca75006527250366833536add6a63037347",
+  "period": [
+    "2023-01",
+    "2025-12"
+  ],
+  "note": "SYNTHETIC DATA - DEMONSTRATION ONLY. Fictional regions, categories and parties."
+}

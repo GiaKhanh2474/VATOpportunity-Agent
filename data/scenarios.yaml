@@ -1,0 +1,173 @@
+# Synthetic generation spec. NOT a runtime input to the agent (kept separate to avoid leakage).
+# Month index 0 = 2023-01, 35 = 2025-12. All regions, categories and parties are fictional.
+start_month: "2023-01"
+n_months: 36
+
+regions:
+  A: "Region A"
+  B: "Region B"
+  C: "Region C"
+  D: "Region D"
+  E: "Region E"
+  F: "Region F"
+
+categories:
+  H: {name: "Home Furnishings",       unit: "pieces",  unit_price: 180.0, vat_rate: 0.13}
+  J: {name: "Industrial Fasteners",   unit: "boxes",   unit_price: 65.0,  vat_rate: 0.13}
+  K: {name: "Packaged Foods",         unit: "cases",   unit_price: 120.0, vat_rate: 0.09}
+  L: {name: "Logistics Services",     unit: "jobs",    unit_price: 900.0, vat_rate: 0.06}
+  M: {name: "Medical Consumables",    unit: "packs",   unit_price: 75.0,  vat_rate: 0.13}
+  N: {name: "Electrical Components",  unit: "units",   unit_price: 40.0,  vat_rate: 0.13}
+  P: {name: "Precision Instruments",  unit: "units",   unit_price: 650.0, vat_rate: 0.13}
+  W: {name: "Workwear & Textiles",    unit: "pieces",  unit_price: 28.0,  vat_rate: 0.13}
+
+defaults:
+  invoices_per_month: [14, 24]     # uniform range of baseline intensity per segment
+  annual_growth: [-0.04, 0.07]
+  p_local: [0.45, 0.75]
+  n_local_sellers: [6, 12]
+  n_external_sellers: [10, 18]
+  n_buyers: [25, 45]
+  monthly_noise_sd: 0.07
+  inflation_per_year: 0.02
+
+data_quality:
+  cancelled_rate: 0.015
+  credit_rate: 0.008
+  missing_region_rate: 0.003
+  duplicate_rows: 5
+  invalid_date_rows: 3
+  unknown_category_rows: 3
+
+# Planted mechanisms. `labels` become the truth manifest: one benchmark case per label.
+segments:
+  - id: EMG-1
+    region: C
+    category: P
+    base_mult: 1.2
+    growth_from_month: 12
+    annual_growth: 0.45
+    p_local: 0.20
+    n_local_sellers: 3
+    labels:
+      - {case: EMG-1, type: emerging, expected: true, split: dev, note: "Sustained growth (demo segment)"}
+      - {case: UNT-1, type: untapped, expected: true, split: dev, note: "High external sourcing (demo segment)"}
+  - id: EMG-2
+    region: A
+    category: K
+    annual_growth: 0.35
+    labels: [{case: EMG-2, type: emerging, expected: true, split: dev, note: "Steady growth"}]
+  - id: EMG-3
+    region: E
+    category: N
+    annual_growth: 0.30
+    labels: [{case: EMG-3, type: emerging, expected: true, split: holdout, note: "Steady growth"}]
+  - id: UNT-2
+    region: B
+    category: N
+    base_mult: 1.4
+    p_local: 0.15
+    n_local_sellers: 3
+    labels: [{case: UNT-2, type: untapped, expected: true, split: dev, note: "External sourcing, strong demand"}]
+  - id: UNT-3
+    region: F
+    category: W
+    base_mult: 1.3
+    p_local: 0.20
+    n_local_sellers: 3
+    labels: [{case: UNT-3, type: untapped, expected: true, split: holdout, note: "External sourcing, strong demand"}]
+  - id: SEA-1
+    region: D
+    category: H
+    seasonal: {11: 1.9, 12: 1.9}
+    labels: [{case: SEA-1, type: seasonal, expected: true, split: dev, note: "Nov-Dec peak every year"}]
+  - id: SEA-2
+    region: A
+    category: W
+    seasonal: {6: 1.8}
+    labels: [{case: SEA-2, type: seasonal, expected: true, split: holdout, note: "June peak every year"}]
+  - id: SEA-3
+    region: F
+    category: K
+    seasonal: {2: 1.7}
+    labels: [{case: SEA-3, type: seasonal, expected: true, split: dev, note: "February peak every year"}]
+  - id: BLU-1
+    region: E
+    category: L
+    base_mult: 1.5
+    annual_growth: 0.30
+    n_buyers: 80
+    n_local_sellers: 4
+    n_external_sellers: 8
+    labels: [{case: BLU-1, type: blue_ocean, expected: true, split: dev, note: "Strong growing demand, few suppliers"}]
+  - id: BLU-2
+    region: B
+    category: J
+    base_mult: 1.4
+    annual_growth: 0.25
+    n_buyers: 70
+    n_local_sellers: 4
+    n_external_sellers: 8
+    labels: [{case: BLU-2, type: blue_ocean, expected: true, split: holdout, note: "Strong growing demand, few suppliers"}]
+  # ---- negative controls ----
+  - id: NEG-SPIKE
+    region: D
+    category: K
+    annual_growth: -0.03
+    spikes: {33: 5.0}
+    labels: [{case: NEG-SPIKE, type: emerging, expected: false, split: dev, note: "One-off spike, not sustained growth"}]
+  - id: NEG-PRICE
+    region: B
+    category: M
+    price_shift: {from_month: 24, price_mult: 1.5, count_mult: 0.92}
+    labels: [{case: NEG-PRICE, type: emerging, expected: false, split: dev, note: "Price-only increase, volume falls"}]
+  - id: NEG-SPARSE
+    region: F
+    category: L
+    sparse_invoices_per_month: 1.5
+    n_buyers: 4
+    labels: [{case: NEG-SPARSE, type: emerging, expected: false, split: holdout, note: "Too few buyers/invoices: must abstain"}]
+  - id: NEG-SHRINK
+    region: A
+    category: J
+    annual_growth: -0.20
+    labels: [{case: NEG-SHRINK, type: emerging, expected: false, split: holdout, note: "Shrinking segment"}]
+  - id: NEG-NEW
+    region: D
+    category: M
+    active_from_month: 24
+    labels: [{case: NEG-NEW, type: emerging, expected: false, split: dev, note: "Zero reference activity: newly observed, not infinite growth"}]
+  - id: NEG-ONEOFF
+    region: C
+    category: H
+    seasonal_by_year: {3: {2023: 2.2, 2024: 0.85}}
+    labels: [{case: NEG-ONEOFF, type: seasonal, expected: false, split: dev, note: "March peak in one training year only"}]
+  - id: NEG-DOMINANT
+    region: E
+    category: W
+    dominant_seller_share: 0.92
+    labels: [{case: NEG-DOMINANT, type: blue_ocean, expected: false, split: dev, note: "One seller dominates: must be suppressed"}]
+  - id: NEG-DENSE
+    region: B
+    category: P
+    base_mult: 1.4
+    annual_growth: 0.15
+    n_buyers: 30
+    n_local_sellers: 14
+    n_external_sellers: 22
+    labels: [{case: NEG-DENSE, type: blue_ocean, expected: false, split: holdout, note: "Growing demand but crowded supply"}]
+  - id: NEG-LOWDEMAND
+    region: D
+    category: N
+    base_mult: 0.45
+    p_local: 0.20
+    n_local_sellers: 4
+    labels: [{case: NEG-LOWDEMAND, type: untapped, expected: false, split: dev, note: "External sourcing but weak demand"}]
+  - id: NULL-AH
+    region: A
+    category: H
+    labels: [{case: NULL-AH, type: untapped, expected: false, split: holdout, note: "Stable baseline"}]
+  - id: NULL-FP
+    region: F
+    category: P
+    labels: [{case: NULL-FP, type: seasonal, expected: false, split: holdout, note: "Stable baseline"}]

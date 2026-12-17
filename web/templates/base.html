@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}VATOpportunity Agent{% endblock %} · Synthetic demonstration</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="synthetic" role="note">{{ banner }} · No real taxpayer, agency or region is represented</div>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="mark" aria-hidden="true">VO</span>
+    <span>
+      <span class="brand-title">VATOpportunity Agent</span><span class="trial">Trial</span><br>
+      <span class="brand-sub">Regional market-opportunity screening from aggregated VAT e-invoice data</span>
+    </span>
+  </a>
+  <div class="tools">
+    <span aria-label="Text size">Text
+      <button type="button" data-fs-set="1" aria-label="Normal text">A</button>
+      <button type="button" data-fs-set="2" aria-label="Larger text">A+</button>
+      <button type="button" data-fs-set="3" aria-label="Largest text">A++</button>
+    </span>
+    <button type="button" data-contrast-toggle aria-label="High contrast">Contrast</button>
+    {% if role == "admin" %}
+      <span class="role admin">Administrator</span>
+      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
+    {% else %}
+      <span class="role">Viewer · read only</span>
+      {% if admin_enabled %}<a class="btn-link" href="/login">Admin sign-in</a>{% endif %}
+    {% endif %}
+  </div>
+</header>
+<div class="statusbar" role="status">
+  <span>Dataset <b>{{ dataset.name or "Bundled synthetic dataset" }}</b></span>
+  <span>Version <b>{{ store.dataset_version }}</b></span>
+  <span>Window <b>{{ windows.current[0] }} → {{ windows.current[1] }}</b> vs <b>{{ windows.reference[0] }} → {{ windows.reference[1] }}</b></span>
+  <span>Eligible rows <b>{{ "{:,}".format(qa.eligible_rows) }}</b> of {{ "{:,}".format(qa.total_rows) }}</span>
+  <span class="{{ 'llm-on' if llm.ready else '' }}">Agent <b>{{ llm.label }}</b></span>
+  {% if readonly %}<span>Mode <b>public read-only demo</b></span>{% endif %}
+</div>
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    {% for key, href, label in nav %}
+      <a href="{{ href }}" class="{{ 'active' if active == key else '' }}" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <p class="rail-note">Findings are screening hypotheses for human review, not policy, investment or enforcement decisions.</p>
+  </nav>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<footer>
+  <span><b>VATOpportunity Agent</b> · prototype for the Hong Kong AI Agent Challenge</span>
+  <span>Dataset <b>{{ store.dataset_version }}</b>{% if dataset.sha256 %} · sha256 {{ dataset.sha256[:12] }}…{% endif %}</span>
+  <span>Metric version <b>{{ metric_version }}</b></span>
+  <span>Rendered {{ now }}</span>
+  <span>All figures computed by deterministic code from synthetic aggregates; cells below privacy thresholds are suppressed.</span>
+</footer>
+<div class="drawer-back" id="drawer-back"></div>
+<aside class="drawer" id="drawer" tabindex="-1" aria-label="Evidence detail"></aside>
+</body>
+</html>

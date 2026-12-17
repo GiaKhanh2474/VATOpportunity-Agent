@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Opportunity Explorer{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/">Overview</a> › Opportunity Explorer</div>
+<h1>Opportunity Explorer</h1>
+<nav class="tabs" aria-label="Signal">
+  {% for key, (tool, label, fn) in signals.items() %}
+    <a href="/explorer?signal={{ key }}&region={{ region }}&category={{ category }}" class="{{ 'active' if key == signal else '' }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+<form class="filters" method="get" action="/explorer">
+  <input type="hidden" name="signal" value="{{ signal }}">
+  <div><label for="region">Buyer region</label>
+    <select id="region" name="region"><option value="">All regions</option>
+      {% for code in tax.regions|sort %}<option value="{{ code }}" {{ 'selected' if code == region else '' }}>{{ region_label(code) }}</option>{% endfor %}
+    </select></div>
+  <div><label for="category">Product category</label>
+    <select id="category" name="category"><option value="">All categories</option>
+      {% for code in tax.categories|sort %}<option value="{{ code }}" {{ 'selected' if code == category else '' }}>{{ category_label(code) }}</option>{% endfor %}
+    </select></div>
+  <div><button class="btn secondary" type="submit">Apply</button></div>
+  <div class="muted small">{{ n_candidates }} candidate{{ '' if n_candidates == 1 else 's' }} · {{ rows|length }} segments in scope · click a row for evidence</div>
+</form>
+<table data-sortable>
+  <thead><tr>
+    <th class="sortable" data-col="0">Rank</th><th>Segment</th><th>Status</th>
+    {% for c in columns %}<th class="num sortable" data-col="{{ loop.index + 2 }}">{{ c }}<i class="info" title="{{ column_help.get(c, '') }}">i</i></th>{% endfor %}
+    <th>Flags</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr class="clickable" data-evidence="{{ r.id }}" tabindex="0">
+      <td class="num" data-sort="{{ r.rank if r.rank is not none else '' }}">{{ r.rank if r.rank is not none else "—" }}</td>
+      <td>{{ r.segment }}<br><span class="small muted">{{ r.id }}</span></td>
+      <td><span class="badge {{ r.status }}">{{ r.status_label }}</span>{% if r.note %}<br><span class="small muted">{{ r.note }}</span>{% endif %}</td>
+      {% for c in r.cells %}<td class="num {{ c.cls }}" data-sort="{{ c.sort if c.sort is not none else '' }}">{{ c.text }}</td>{% endfor %}
+      <td>{% for f in r.flags[:3] %}<span class="badge flag">{{ f.replace("_", " ").lower() }}</span> {% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small muted">▲ blue = increase, ▼ orange = decrease. "—" means the value is unavailable or suppressed; it is never zero. Ranks apply to candidates only.</p>
+{% endblock %}
