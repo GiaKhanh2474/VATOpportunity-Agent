@@ -77,7 +77,7 @@ Precision is strict: any candidate without a label counts as a false positive. M
 | Plan correctness | 12/12 | 12/12 |
 | Adverse cases handled | 14/14 | 14/14 |
 | Evidence fidelity | 12/12 | 12/12 |
-| Median latency | < 0.1 s | 6.7 s |
+| Median latency | < 0.1 s | 4.3 s |
 
 The adverse cases cover:
 
@@ -91,7 +91,9 @@ The adverse cases cover:
 
 The web-fetch pattern was added to the guard after the first benchmark run, where case A09 was answered with a clarification instead of a refusal.
 
-**Honest reading of the LLM results.** In the latest run, 10 of the 14 plans the 1.5B model produced were changed by scope grounding, mostly because it added regions or categories the question did not name. The plan scores in Thorough mode therefore measure the model together with grounding, not the model alone.
+**Honest reading of the LLM results.** In the latest run, 12 of the 17 plans the 1.5B model produced were changed by scope grounding, mostly because it added regions or categories the question did not name. The plan scores in Thorough mode therefore measure the model together with grounding, not the model alone. Of the explanations the model drafted, 10 passed the claim check and 1 was rejected and replaced by code-generated text. Evidence fidelity counts the evidence only, so a rejected explanation is reported on its own line and not as a fidelity failure.
+
+The plan schema caps every free-text field at 160 characters. Before this cap, the model sometimes repeated one sentence until it hit the token limit, the plan was dropped and the keyword planner took over.
 
 Measured speed on a GTX 1650 Ti 4 GB with an i5-10300H:
 
@@ -112,6 +114,6 @@ The baseline "direct LLM over an aggregate table, without tools" was not run.
 ## Reproducibility
 
 - Dataset: seed 42, SHA-256 `3241d22d…404a`.
-- Metric version: 1.0.0, prompt version `planner-1.1.0-local/narrator-1.1.0-local`.
+- Metric version: 1.0.0, prompt version `planner-1.2.0-local/narrator-1.1.0-local`.
 - Each run records the dataset version, metric version, prompt version, model, plan, trace, token use and latency.
 - See [README.md](README.md) and [data/DATA_CARD.md](data/DATA_CARD.md).

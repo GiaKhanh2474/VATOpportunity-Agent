@@ -176,7 +176,7 @@ class Orchestrator:
                     run.narrative, run.narrative_source = narrative, "llm"
                     self._step(run, "EXPLANATION", "ok", "LLM explanation passed claim checks", t)
                 else:
-                    report.issues += [f"narrative: {i}" for i in nrep.issues]
+                    report.narrative_issues = list(nrep.issues)
                     self._step(run, "EXPLANATION", "fallback",
                                f"LLM text rejected ({len(nrep.issues)} issue(s)); deterministic text used", t)
             except (LLMUnavailable, LLMBadOutput, LLMRefusal) as exc:

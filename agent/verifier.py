@@ -25,6 +25,7 @@ class VerificationReport:
     checked_metrics: int = 0
     independent_checks: int = 0
     issues: list[str] = field(default_factory=list)
+    narrative_issues: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -32,7 +33,7 @@ class VerificationReport:
 
     def as_dict(self) -> dict:
         return {"checked_metrics": self.checked_metrics, "independent_checks": self.independent_checks,
-                "issues": list(self.issues), "ok": self.ok}
+                "issues": list(self.issues), "ok": self.ok, "narrative_issues": list(self.narrative_issues)}
 
 
 def _close(a: float, b: float) -> bool:

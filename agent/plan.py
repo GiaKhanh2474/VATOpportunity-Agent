@@ -15,6 +15,9 @@ DETECTION_TOOLS = ["detect_emerging", "detect_untapped", "detect_seasonal", "ran
 ALL_TOOLS = ["get_coverage", *DETECTION_TOOLS, "inspect_evidence"]
 SIGNAL_OF_TOOL = {"detect_emerging": "emerging", "detect_untapped": "untapped",
                   "detect_seasonal": "seasonal", "rank_blue_ocean": "blue_ocean"}
+EVIDENCE_ID_MAX_CHARS = 24
+FREE_TEXT_MAX_CHARS = 160
+MAX_ASSUMPTIONS = 3
 Intent = Literal["opportunity_search", "coverage", "inspect_evidence", "refuse", "clarify"]
 Ranking = Literal["default", "growth_desc", "external_share_desc", "seasonal_index_desc", "blue_ocean_score_desc"]
 
@@ -106,18 +109,21 @@ def plan_json_schema() -> dict:
         "type": "object",
         "properties": {
             "intent": {"type": "string", "enum": list(Intent.__args__)},
-            "tools": {"type": "array", "items": {"type": "string", "enum": ALL_TOOLS}},
-            "regions": {"type": "array", "items": {"type": "string", "enum": sorted(tax["regions"])}},
-            "categories": {"type": "array", "items": {"type": "string", "enum": sorted(tax["categories"])}},
+            "tools": {"type": "array", "maxItems": len(ALL_TOOLS), "items": {"type": "string", "enum": ALL_TOOLS}},
+            "regions": {"type": "array", "maxItems": len(tax["regions"]),
+                        "items": {"type": "string", "enum": sorted(tax["regions"])}},
+            "categories": {"type": "array", "maxItems": len(tax["categories"]),
+                           "items": {"type": "string", "enum": sorted(tax["categories"])}},
             "period": {"type": "string", "enum": ["latest_complete_12m"]},
             "combine": {"type": "string", "enum": ["intersection", "union"]},
             "ranking": {"type": "string", "enum": list(Ranking.__args__)},
             "top_k": {"type": "integer"},
             "include_sensitivity": {"type": "boolean"},
-            "evidence_id": {"type": "string"},
-            "clarification": {"type": "string"},
-            "refusal_reason": {"type": "string"},
-            "assumptions": {"type": "array", "items": {"type": "string"}},
+            "evidence_id": {"type": "string", "maxLength": EVIDENCE_ID_MAX_CHARS},
+            "clarification": {"type": "string", "maxLength": FREE_TEXT_MAX_CHARS},
+            "refusal_reason": {"type": "string", "maxLength": FREE_TEXT_MAX_CHARS},
+            "assumptions": {"type": "array", "maxItems": MAX_ASSUMPTIONS,
+                            "items": {"type": "string", "maxLength": FREE_TEXT_MAX_CHARS}},
         },
         "required": ["intent", "tools", "regions", "categories", "period", "combine", "ranking", "top_k",
                      "include_sensitivity", "evidence_id", "clarification", "refusal_reason", "assumptions"],

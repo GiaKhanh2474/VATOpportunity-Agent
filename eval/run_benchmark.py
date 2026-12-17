@@ -59,7 +59,8 @@ def score_task(case: dict, run) -> dict:
     return {"id": case["id"], "question": case["question"], "expected": expected, "outcome": run.outcome,
             "found": found, "outcome_ok": outcome_ok, "include_ok": include_ok, "exclude_ok": exclude_ok,
             "plan_ok": plan_ok, "plan_source": run.plan_source, "tools": tools, "evidence_fidelity": fidelity,
-            "narrative_source": run.narrative_source, "latency_ms": round(run.latency_ms, 1),
+            "narrative_source": run.narrative_source, "narrative_rejected": bool(ver.get("narrative_issues")),
+            "latency_ms": round(run.latency_ms, 1),
             "llm_calls": (run.llm_usage or {}).get("calls", 0), "passed": outcome_ok and include_ok and exclude_ok,
             "grounded": any(("grounded" in s["detail"] or "keyword plan used" in s["detail"]
                              or "asking for clarification" in s["detail"]) for s in run.trace)}
@@ -83,6 +84,7 @@ def run_mode(store: Store, cases: dict, llm) -> dict:
                "evidence_fidelity": f"{sum(r['evidence_fidelity'] for r in answered)}/{len(answered)}",
                "llm_plans_used": sum(r["plan_source"] in ("llm", "llm_corrected") for r in tasks + adverse),
                "llm_narratives_used": sum(r["narrative_source"] == "llm" for r in tasks + adverse),
+               "llm_narratives_rejected": sum(r.get("narrative_rejected", False) for r in tasks + adverse),
                "llm_plans_corrected_by_grounding": sum(r["plan_source"] in ("llm", "llm_corrected") and r["grounded"]
                                                        for r in tasks + adverse),
                "median_latency_ms": round(statistics.median(lat), 1), "max_latency_ms": max(lat)}
@@ -107,10 +109,13 @@ def markdown(report: dict) -> str:
         lines += [f"## Agent: {name}", "",
                   f"- Task completion: **{s['task_completion']}**", f"- Plan correctness: **{s['plan_correct']}**",
                   f"- Adverse cases handled: **{s['adverse_handled']}**",
-                  f"- Evidence fidelity (answered runs verified with no issue): **{s['evidence_fidelity']}**",
-                  f"- Plans produced by the local LLM: {s['llm_plans_used']}; explanations drafted by it: "
-                  f"{s.get('llm_narratives_used', 0)}; LLM plans changed by deterministic scope grounding: "
-                  f"{s.get('llm_plans_corrected_by_grounding', 0)}",
+                  f"- Evidence fidelity (answered runs whose evidence passed verification): "
+                  f"**{s['evidence_fidelity']}**",
+                  f"- Plans produced by the local LLM: {s['llm_plans_used']}; LLM plans changed by deterministic "
+                  f"scope grounding: {s.get('llm_plans_corrected_by_grounding', 0)}",
+                  f"- Explanations drafted by the local LLM and accepted: {s.get('llm_narratives_used', 0)}; "
+                  f"rejected by the claim check and replaced by code-generated text: "
+                  f"{s.get('llm_narratives_rejected', 0)}",
                   f"- Latency: median {s['median_latency_ms']} ms, max {s['max_latency_ms']} ms", "",
                   "| Case | Expected | Outcome | Pass | Plan | Tools | Found |", "|---|---|---|---|---|---|---|"]
         for r in mode["tasks"] + mode["adverse"]:

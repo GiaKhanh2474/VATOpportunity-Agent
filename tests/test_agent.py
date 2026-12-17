@@ -119,8 +119,9 @@ def test_orchestrator_rejects_narrative_with_invented_number(store):
     llm = FakeLLM([plan(tools=["detect_emerging"], regions=["C"]), narr])
     run = Orchestrator(store, llm, log_dir=None).run("emerging in Region C")
     assert run.narrative_source == "deterministic"
-    assert any("unverified number" in i for i in run.verification["issues"])
-    assert any("unknown evidence id" in i for i in run.verification["issues"])
+    assert run.verification["ok"] and run.verification["issues"] == []
+    assert any("unverified number" in i for i in run.verification["narrative_issues"])
+    assert any("unknown evidence id" in i for i in run.verification["narrative_issues"])
 
 
 def test_orchestrator_accepts_clean_narrative(store):
@@ -133,6 +134,17 @@ def test_orchestrator_accepts_clean_narrative(store):
     llm = FakeLLM([plan(tools=["detect_emerging"], regions=["C"]), narr])
     run = Orchestrator(store, llm, log_dir=None).run("Which segments in Region C are emerging?")
     assert run.narrative_source == "llm" and run.verification["ok"]
+    assert run.verification["narrative_issues"] == []
+
+
+def test_plan_schema_bounds_every_free_text_field():
+    from agent.plan import FREE_TEXT_MAX_CHARS, plan_json_schema
+    props = plan_json_schema()["properties"]
+    assert props["clarification"]["maxLength"] == FREE_TEXT_MAX_CHARS
+    assert props["refusal_reason"]["maxLength"] == FREE_TEXT_MAX_CHARS
+    assert props["evidence_id"]["maxLength"] >= len("EV-COV-ALLALL-ABCDEF")
+    assert props["assumptions"]["items"]["maxLength"] == FREE_TEXT_MAX_CHARS
+    assert all("maxItems" in props[k] for k in ("tools", "regions", "categories", "assumptions"))
 
 
 def test_orchestrator_refuses_without_calling_llm(store):

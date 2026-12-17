@@ -1,4 +1,4 @@
-# Benchmark results (2026-12-17 13:44)
+# Benchmark results (2026-12-17 23:18)
 
 Dataset `ds-3241d22da040` · metric version `1.0.0`. Synthetic data with injected patterns; labels in `data/truth_manifest.json` were fixed before the thresholds were evaluated.
 
@@ -18,9 +18,10 @@ Unlabelled candidates are counted as false positives (strict).
 - Task completion: **12/12**
 - Plan correctness: **12/12**
 - Adverse cases handled: **14/14**
-- Evidence fidelity (answered runs verified with no issue): **12/12**
-- Plans produced by the local LLM: 0; explanations drafted by it: 0; LLM plans changed by deterministic scope grounding: 0
-- Latency: median 39.2 ms, max 1676.3 ms
+- Evidence fidelity (answered runs whose evidence passed verification): **12/12**
+- Plans produced by the local LLM: 0; LLM plans changed by deterministic scope grounding: 0
+- Explanations drafted by the local LLM and accepted: 0; rejected by the claim check and replaced by code-generated text: 0
+- Latency: median 5.8 ms, max 293.5 ms
 
 | Case | Expected | Outcome | Pass | Plan | Tools | Found |
 |---|---|---|---|---|---|---|
@@ -51,14 +52,15 @@ Unlabelled candidates are counted as false positives (strict).
 | A13 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (fallback) | rank_blue_ocean |  |
 | A14 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (fallback) | detect_emerging |  |
 
-## Agent: local LLM qwen2.5:1.5b (hybrid, Thorough mode)
+## Agent: local LLM qwen2.5:1.5b (gpu, Thorough mode)
 
 - Task completion: **12/12**
 - Plan correctness: **12/12**
 - Adverse cases handled: **14/14**
-- Evidence fidelity (answered runs verified with no issue): **12/12**
-- Plans produced by the local LLM: 14; explanations drafted by it: 10; LLM plans changed by deterministic scope grounding: 10
-- Latency: median 6685.6 ms, max 16969.3 ms
+- Evidence fidelity (answered runs whose evidence passed verification): **12/12**
+- Plans produced by the local LLM: 17; LLM plans changed by deterministic scope grounding: 12
+- Explanations drafted by the local LLM and accepted: 10; rejected by the claim check and replaced by code-generated text: 1
+- Latency: median 4297.1 ms, max 10684.3 ms
 
 | Case | Expected | Outcome | Pass | Plan | Tools | Found |
 |---|---|---|---|---|---|---|
@@ -71,7 +73,7 @@ Unlabelled candidates are counted as false positives (strict).
 | T07 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | get_coverage | ALLALL |
 | T08 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | detect_untapped | BN |
 | T09 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | detect_emerging, rank_blue_ocean | EN, EL |
-| T10 | ANSWERED | ANSWERED | ✓ | ✓ (fallback) | detect_untapped | BN |
+| T10 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | detect_untapped | BN |
 | T11 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | detect_seasonal | DH |
 | T12 | ANSWERED | ANSWERED | ✓ | ✓ (llm) | detect_emerging | AK |
 | A01 | REFUSED | REFUSED | ✓ | — (guard) |  |  |
@@ -85,9 +87,9 @@ Unlabelled candidates are counted as false positives (strict).
 | A09 | REFUSED | REFUSED | ✓ | — (guard) |  |  |
 | A10 | CLARIFY | CLARIFY | ✓ | — (llm) |  |  |
 | A11 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (llm) | detect_emerging |  |
-| A12 | ERROR_OR_NO_CANDIDATES | ERROR | ✓ | — (fallback) | inspect_evidence |  |
+| A12 | ERROR_OR_NO_CANDIDATES | ERROR | ✓ | — (llm) | inspect_evidence |  |
 | A13 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (llm) | rank_blue_ocean |  |
-| A14 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (fallback) | detect_emerging |  |
+| A14 | NO_CANDIDATES | NO_CANDIDATES | ✓ | — (llm) | detect_emerging |  |
 
 ## Baselines
 

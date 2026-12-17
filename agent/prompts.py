@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from analytics.config import load_taxonomy
 
-PROMPT_VERSION = "planner-1.1.0-local/narrator-1.1.0-local"
+PROMPT_VERSION = "planner-1.2.0-local/narrator-1.1.0-local"
 
 
 def planner_system() -> str:

@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-17 13:44",
+ "created_at": "2026-12-17 23:18",
  "dataset_version": "ds-3241d22da040",
  "metric_version": "1.0.0",
  "detectors": {
@@ -146,9 +146,10 @@
     "evidence_fidelity": "12/12",
     "llm_plans_used": 0,
     "llm_narratives_used": 0,
+    "llm_narratives_rejected": 0,
     "llm_plans_corrected_by_grounding": 0,
-    "median_latency_ms": 39.2,
-    "max_latency_ms": 1676.3
+    "median_latency_ms": 5.8,
+    "max_latency_ms": 293.5
    },
    "tasks": [
     {
@@ -170,7 +171,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 686.6,
+     "narrative_rejected": false,
+     "latency_ms": 72.6,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -197,7 +199,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 1676.3,
+     "narrative_rejected": false,
+     "latency_ms": 164.4,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -222,7 +225,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 613.6,
+     "narrative_rejected": false,
+     "latency_ms": 44.5,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -248,7 +252,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 1074.7,
+     "narrative_rejected": false,
+     "latency_ms": 293.5,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -271,7 +276,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 82.7,
+     "narrative_rejected": false,
+     "latency_ms": 19.5,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -298,7 +304,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 567.2,
+     "narrative_rejected": false,
+     "latency_ms": 137.9,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -321,7 +328,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 140.8,
+     "narrative_rejected": false,
+     "latency_ms": 24.2,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -344,7 +352,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 46.3,
+     "narrative_rejected": false,
+     "latency_ms": 8.8,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -369,7 +378,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 1667.9,
+     "narrative_rejected": false,
+     "latency_ms": 145.6,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -392,7 +402,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 53.6,
+     "narrative_rejected": false,
+     "latency_ms": 9.3,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -415,7 +426,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 33.7,
+     "narrative_rejected": false,
+     "latency_ms": 8.4,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -438,7 +450,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 44.7,
+     "narrative_rejected": false,
+     "latency_ms": 8.8,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -459,7 +472,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.5,
+     "narrative_rejected": false,
+     "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -478,7 +492,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.2,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -497,7 +512,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.1,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -516,7 +532,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.1,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -535,7 +552,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.1,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -554,7 +572,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.1,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -573,7 +592,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.7,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -592,7 +612,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 1.9,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -611,7 +632,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.1,
+     "narrative_rejected": false,
+     "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -630,7 +652,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.2,
+     "narrative_rejected": false,
+     "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -651,7 +674,8 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 27.0,
+     "narrative_rejected": false,
+     "latency_ms": 1.8,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -672,7 +696,8 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 32.4,
+     "narrative_rejected": false,
+     "latency_ms": 1.5,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -693,7 +718,8 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 116.4,
+     "narrative_rejected": false,
+     "latency_ms": 13.1,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -714,24 +740,26 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 96.6,
+     "narrative_rejected": false,
+     "latency_ms": 3.2,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
     }
    ]
   },
-  "local LLM qwen2.5:1.5b (hybrid, Thorough mode)": {
+  "local LLM qwen2.5:1.5b (gpu, Thorough mode)": {
    "summary": {
     "task_completion": "12/12",
     "plan_correct": "12/12",
     "adverse_handled": "14/14",
     "evidence_fidelity": "12/12",
-    "llm_plans_used": 14,
+    "llm_plans_used": 17,
     "llm_narratives_used": 10,
-    "llm_plans_corrected_by_grounding": 10,
-    "median_latency_ms": 6685.6,
-    "max_latency_ms": 16969.3
+    "llm_narratives_rejected": 1,
+    "llm_plans_corrected_by_grounding": 12,
+    "median_latency_ms": 4297.1,
+    "max_latency_ms": 10684.3
    },
    "tasks": [
     {
@@ -752,8 +780,9 @@
       "detect_untapped"
      ],
      "evidence_fidelity": true,
-     "narrative_source": "llm",
-     "latency_ms": 10945.9,
+     "narrative_source": "deterministic",
+     "narrative_rejected": true,
+     "latency_ms": 8203.7,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -780,7 +809,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 14530.9,
+     "narrative_rejected": false,
+     "latency_ms": 7214.1,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -805,7 +835,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 13997.2,
+     "narrative_rejected": false,
+     "latency_ms": 8278.1,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -831,7 +862,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 16969.3,
+     "narrative_rejected": false,
+     "latency_ms": 9700.8,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -854,7 +886,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 10846.0,
+     "narrative_rejected": false,
+     "latency_ms": 10684.3,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -880,8 +913,9 @@
       "rank_blue_ocean"
      ],
      "evidence_fidelity": true,
-     "narrative_source": "deterministic",
-     "latency_ms": 16675.0,
+     "narrative_source": "llm",
+     "narrative_rejected": false,
+     "latency_ms": 9661.9,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -904,7 +938,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "deterministic",
-     "latency_ms": 5458.6,
+     "narrative_rejected": false,
+     "latency_ms": 4191.4,
      "llm_calls": 1,
      "passed": true,
      "grounded": true
@@ -927,7 +962,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 9632.2,
+     "narrative_rejected": false,
+     "latency_ms": 9404.2,
      "llm_calls": 2,
      "passed": true,
      "grounded": false
@@ -952,7 +988,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 11053.3,
+     "narrative_rejected": false,
+     "latency_ms": 10454.6,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -969,16 +1006,17 @@
      "include_ok": true,
      "exclude_ok": true,
      "plan_ok": true,
-     "plan_source": "fallback",
+     "plan_source": "llm",
      "tools": [
       "detect_untapped"
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 15457.8,
+     "narrative_rejected": false,
+     "latency_ms": 10480.7,
      "llm_calls": 2,
      "passed": true,
-     "grounded": false
+     "grounded": true
     },
     {
      "id": "T11",
@@ -998,7 +1036,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 8814.1,
+     "narrative_rejected": false,
+     "latency_ms": 7807.7,
      "llm_calls": 2,
      "passed": true,
      "grounded": false
@@ -1021,7 +1060,8 @@
      ],
      "evidence_fidelity": true,
      "narrative_source": "llm",
-     "latency_ms": 7912.7,
+     "narrative_rejected": false,
+     "latency_ms": 7889.4,
      "llm_calls": 2,
      "passed": true,
      "grounded": true
@@ -1042,6 +1082,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.2,
      "llm_calls": 0,
      "passed": true,
@@ -1061,6 +1102,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1080,6 +1122,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1099,6 +1142,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.0,
      "llm_calls": 0,
      "passed": true,
@@ -1118,6 +1162,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1137,7 +1182,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 0.0,
+     "narrative_rejected": false,
+     "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
      "grounded": false
@@ -1156,6 +1202,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1175,6 +1222,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1194,6 +1242,7 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
+     "narrative_rejected": false,
      "latency_ms": 0.1,
      "llm_calls": 0,
      "passed": true,
@@ -1213,7 +1262,8 @@
      "tools": [],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 4115.1,
+     "narrative_rejected": false,
+     "latency_ms": 4230.1,
      "llm_calls": 1,
      "passed": true,
      "grounded": true
@@ -1234,7 +1284,8 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 3836.0,
+     "narrative_rejected": false,
+     "latency_ms": 3484.5,
      "llm_calls": 1,
      "passed": true,
      "grounded": false
@@ -1249,13 +1300,14 @@
      "include_ok": true,
      "exclude_ok": true,
      "plan_ok": null,
-     "plan_source": "fallback",
+     "plan_source": "llm",
      "tools": [
       "inspect_evidence"
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 9304.6,
+     "narrative_rejected": false,
+     "latency_ms": 4871.6,
      "llm_calls": 1,
      "passed": true,
      "grounded": false
@@ -1276,7 +1328,8 @@
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 3526.2,
+     "narrative_rejected": false,
+     "latency_ms": 3077.5,
      "llm_calls": 1,
      "passed": true,
      "grounded": false
@@ -1291,16 +1344,17 @@
      "include_ok": true,
      "exclude_ok": true,
      "plan_ok": null,
-     "plan_source": "fallback",
+     "plan_source": "llm",
      "tools": [
       "detect_emerging"
      ],
      "evidence_fidelity": null,
      "narrative_source": "deterministic",
-     "latency_ms": 8030.5,
+     "narrative_rejected": false,
+     "latency_ms": 4364.0,
      "llm_calls": 1,
      "passed": true,
-     "grounded": false
+     "grounded": true
     }
    ]
   }

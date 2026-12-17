@@ -90,7 +90,10 @@ def brief_docx(run, review: dict) -> bytes:
     if ver:
         doc.add_paragraph(f"Verification: {ver.get('checked_metrics', 0)} metrics recomputed, "
                           f"{ver.get('independent_checks', 0)} independent checks, "
-                          f"{len(ver.get('issues', []))} issue(s).")
+                          f"{len(ver.get('issues', []))} issue(s)."
+                          + (f" The local model's explanation failed the claim check "
+                             f"({len(ver['narrative_issues'])} issue(s)) and was replaced by code-generated text."
+                             if ver.get("narrative_issues") else ""))
     _heading(doc, "6. Reviewer opinion", 13)
     doc.add_paragraph(b["opinion"] or "(no opinion recorded)")
     if b["reviewer"]:
