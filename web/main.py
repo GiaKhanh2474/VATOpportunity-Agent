@@ -58,9 +58,9 @@ EXAMPLES = [
     "Which segments have a recurring seasonal peak?",
     "How complete is the active dataset?",
 ]
-NAV = [("overview", "/", "Overview"), ("explorer", "/explorer", "Opportunity Explorer"),
-       ("agent", "/agent", "Agent Workspace"), ("reports", "/reports", "Reports & Review"),
-       ("evidence", "/evidence", "Evidence Library"), ("methodology", "/methodology", "Methodology")]
+NAV = [("overview", "/", "Overview"), ("explorer", "/explorer", "Explorer"),
+       ("agent", "/agent", "Agent"), ("reports", "/reports", "Reports"),
+       ("evidence", "/evidence", "Evidence"), ("methodology", "/methodology", "Methodology")]
 
 _llm: LLMClient | None = None
 _llm_status: tuple[float, dict] = (0.0, {})
@@ -99,12 +99,13 @@ def page(request: Request, name: str, active: str, **ctx) -> HTMLResponse:
     entry = state.dataset_entry(store.dataset_version) or {}
     nav = list(NAV)
     if auth.is_admin(request):
-        nav.append(("data", "/data", "Data Management"))
+        nav.append(("data", "/data", "Data"))
     base = {"request": request, "active": active, "nav": nav, "role": auth.role(request),
             "admin_enabled": auth.admin_login_enabled(), "readonly": state.READONLY,
             "csrf": auth.csrf_token(request), "store": store, "dataset": entry, "qa": store.qa,
             "windows": store.windows, "metric_version": load_config()["metric_version"],
-            "llm": llm_status(), "now": state.now()}
+            "llm": llm_status(), "now": state.now(), "hot": views.hot_list(store),
+            "recent": state.list_runs(5)}
     base.update(ctx)
     return templates.TemplateResponse(request, name, base)
 

@@ -122,6 +122,23 @@ def matrix(store: Store | None = None) -> dict:
             "cells": cells, "hits": hits}
 
 
+def hot_list(store: Store | None = None, n: int = 10) -> list[dict]:
+    res = screening(store)
+    segs: dict[str, dict] = {}
+    for key, (_, label, _) in SIGNALS.items():
+        for ev in res[key].candidate_evidence():
+            seg = segs.setdefault(f"{ev.region}{ev.category}", {"region": ev.region, "category": ev.category,
+                                                                 "signals": [], "evidence": [], "score": 0.0})
+            seg["signals"].append(label)
+            seg["evidence"].append(ev.evidence_id)
+            if key == "blue_ocean":
+                seg["score"] = ev.value("score") or 0.0
+    ranked = sorted(segs.values(), key=lambda x: (-len(x["signals"]), -x["score"], x["region"], x["category"]))
+    for item in ranked:
+        item["label"] = f"{region_label(item['region'])} · {category_label(item['category'])}"
+    return ranked[:n]
+
+
 def overview(store: Store) -> dict:
     res = screening(store)
     cov = res["coverage"].evidence[0]

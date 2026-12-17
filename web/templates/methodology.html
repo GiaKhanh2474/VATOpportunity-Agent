@@ -3,9 +3,9 @@
 {% block content %}
 <div class="crumbs">Methodology</div>
 <h1>Methodology and safeguards</h1>
-<p>A segment is one <b>buyer region × product category</b>. The current window C is the latest 12 complete months and the reference window R is the 12 months before it. All thresholds were fixed before evaluation (metric version {{ cfg.metric_version }}).</p>
-<div class="grid2">
-<section class="panel">
+<div class="byline"><span><b>Metric version {{ cfg.metric_version }}</b></span><span>Thresholds fixed before evaluation</span></div>
+<p class="lede">A segment is one <b>buyer region × product category</b>. The current window C is the latest 12 complete months and the reference window R is the 12 months before it. All thresholds were fixed before evaluation (metric version {{ cfg.metric_version }}).</p>
+<section class="panel prose">
   <h2>Emerging demand</h2>
   <p>G = 100 × (V<sub>C</sub> / V<sub>R</sub> − 1) is net invoice-value growth. H is the growth in invoice count. P is the number of months in C whose value is above the same month a year earlier.</p>
   <p>Candidate if G ≥ {{ cfg.emerging.min_value_growth_pct }}%, H &gt; {{ cfg.emerging.min_count_growth_pct }}% and P ≥ {{ cfg.emerging.min_persistence }}/12. A single month above {{ cfg.emerging.spike_ratio }}× the median month is flagged as a spike; value growth without more invoices is flagged as a possible price effect.</p>
@@ -16,8 +16,6 @@
   <p>For each year y, I(y, m) = V(y, m) / mean V(y). The seasonal index S<sub>m</sub> is the mean over the two training years. A month is a peak if S<sub>m</sub> ≥ {{ cfg.seasonal.min_index }} and I &gt; {{ cfg.seasonal.min_year_index }} in both training years; the third year is held out to check that the peak recurs.</p>
   <h2>Blue-ocean screening score</h2>
   <p>Score = 100 × [{{ cfg.blue_ocean.weights.volume }}·p(V) + {{ cfg.blue_ocean.weights.growth }}·p(G) + {{ cfg.blue_ocean.weights.inverse_density }}·(1 − p(D))], where p is the percentile among regions for the same category and D is sellers per 100 buyers. Requires G &gt; 0, V ≥ median and D ≤ median, at least {{ cfg.blue_ocean.min_peers }} peers and score ≥ {{ cfg.blue_ocean.min_score }}. Each weight is moved by ±{{ cfg.blue_ocean.sensitivity_delta }} to test whether the ranking is stable.</p>
-</section>
-<section class="panel">
   <h2>Privacy and data-quality gates</h2>
   <ul class="facts">
     <li>At least {{ cfg.privacy.min_buyers }} distinct buyers and {{ cfg.privacy.min_sellers }} distinct sellers per segment and window; otherwise the cell is suppressed.</li>
@@ -37,12 +35,11 @@
     <li>Briefs remain drafts until a reviewer records a decision.</li>
   </ul>
   <h2>Regions and categories</h2>
-  <table><tbody>
+  <table class="small"><tbody>
   {% for code in tax.regions|sort %}<tr><td>{{ code }}</td><td>{{ region_label(code) }}</td></tr>{% endfor %}
   {% for code, c in tax.categories|dictsort %}<tr><td>{{ code }}</td><td>{{ c.name }}</td></tr>{% endfor %}
   </tbody></table>
   <h2>Limitations</h2>
-  <p class="small">Invoice value is a proxy for demand and supply, not output or capacity. Growth may reflect prices. Seller presence counts sellers that issued invoices, not firms able to supply. The data are synthetic.</p>
+  <p>Invoice value is a proxy for demand and supply, not output or capacity. Growth may reflect prices. Seller presence counts sellers that issued invoices, not firms able to supply. The data are synthetic.</p>
 </section>
-</div>
 {% endblock %}

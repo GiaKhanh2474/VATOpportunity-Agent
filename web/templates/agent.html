@@ -3,7 +3,7 @@
 {% block content %}
 <div class="crumbs"><a href="/">Overview</a> › Agent Workspace</div>
 <h1>Agent Workspace</h1>
-<div class="grid2">
+<div class="byline"><span><b>Bounded agent</b>: six allow-listed tools, at most six calls</span><span>{{ llm.label }}</span></div>
 <section class="panel">
   <form method="post" action="/agent" data-busy>
     <label for="question">Ask about regional demand, sourcing, seasonality or blue-ocean segments. Aggregates only.</label>
@@ -19,23 +19,6 @@
     <p class="small muted">The model only plans which allow-listed tools to call and drafts wording. Every number is computed by code and checked before it is shown. Questions about named firms, sellers or buyers are declined.</p>
   </form>
 </section>
-<section class="panel">
-  <h2>Agent run trace</h2>
-  {% if run %}
-    <ol class="trace">
-    {% for s in run.trace %}
-      <li class="{{ s.status }}"><span class="state">{{ s.state }}</span> <span class="badge {{ 'flag' if s.status in ['refused','fallback','issues','failed','stopped'] else 'screened' }}">{{ s.status }}</span> <span class="ms">{{ s.ms }} ms</span><br><span class="small">{{ s.detail }}</span></li>
-    {% endfor %}
-    </ol>
-    <p class="small muted">Run {{ run.run_id }} · {{ run.created_at }} · {{ "%.0f"|format(run.latency_ms) }} ms total · planner <b>{{ run.plan_source or "policy guard" }}</b> · model {{ run.model }}</p>
-    {% if run.llm_usage and run.llm_usage.calls %}
-      <p class="small muted">Local LLM: {{ run.llm_usage.calls }} call(s), {{ run.llm_usage.input_tokens }} input / {{ run.llm_usage.output_tokens }} output tokens, {{ run.llm_usage.tokens_per_second|join(", ") }} tokens/s, {{ "%.0f"|format(run.llm_usage.latency_ms) }} ms in model · {{ llm.device }}</p>
-    {% endif %}
-  {% else %}
-    <p class="muted">The trace appears here: policy guard → intent and scope → plan validation → tool execution → evidence verification → explanation → human review.</p>
-  {% endif %}
-</section>
-</div>
 {% if run %}
 <section class="panel">
   <h2>Result</h2>
@@ -82,4 +65,22 @@
   {% if run.plan %}<details><summary>Validated plan (JSON)</summary><pre>{{ run.plan|tojson(indent=1) }}</pre></details>{% endif %}
 </section>
 {% endif %}
+{% endblock %}
+{% block aside_top %}
+<section class="side-box">
+  <h2 class="side-title">Run trace</h2>
+  {% if run %}
+    <ol class="trace">
+    {% for s in run.trace %}
+      <li class="{{ s.status }}"><span class="state">{{ s.state }}</span> <span class="badge {{ 'flag' if s.status in ['refused','fallback','issues','failed','stopped'] else 'screened' }}">{{ s.status }}</span> <span class="ms">{{ s.ms }} ms</span><br><span class="small">{{ s.detail }}</span></li>
+    {% endfor %}
+    </ol>
+    <p class="small muted">Run {{ run.run_id }} · {{ run.created_at }} · {{ "%.0f"|format(run.latency_ms) }} ms total · planner <b>{{ run.plan_source or "policy guard" }}</b> · model {{ run.model }}</p>
+    {% if run.llm_usage and run.llm_usage.calls %}
+      <p class="small muted">Local LLM: {{ run.llm_usage.calls }} call(s), {{ run.llm_usage.input_tokens }} input / {{ run.llm_usage.output_tokens }} output tokens, {{ run.llm_usage.tokens_per_second|join(", ") }} tokens/s, {{ "%.0f"|format(run.llm_usage.latency_ms) }} ms in model · {{ llm.device }}</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">The trace appears here: policy guard → intent and scope → plan validation → tool execution → evidence verification → explanation → human review.</p>
+  {% endif %}
+</section>
 {% endblock %}

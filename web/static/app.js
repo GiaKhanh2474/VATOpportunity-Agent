@@ -8,6 +8,8 @@
   function syncToolButtons() {
     document.querySelectorAll("[data-fs-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fsSet === root.dataset.fs)));
     const c = document.querySelector("[data-contrast-toggle]");
+    const f = document.querySelector("[data-fs-cycle]");
+    if (f) f.setAttribute("aria-pressed", String(root.dataset.fs !== "1"));
     if (c) c.setAttribute("aria-pressed", String(root.dataset.contrast === "high"));
   }
 
@@ -18,6 +20,17 @@
       localStorage.setItem("vatopp-fs", root.dataset.fs);
       syncToolButtons();
       window.dispatchEvent(new Event("resize"));
+      return;
+    }
+    if (e.target.closest("[data-fs-cycle]")) {
+      root.dataset.fs = String((Number(root.dataset.fs) % 3) + 1);
+      localStorage.setItem("vatopp-fs", root.dataset.fs);
+      syncToolButtons();
+      window.dispatchEvent(new Event("resize"));
+      return;
+    }
+    if (e.target.closest("[data-top]")) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (e.target.closest("[data-contrast-toggle]")) {
@@ -90,14 +103,14 @@
     f.querySelectorAll("button[type=submit]").forEach((b) => (b.disabled = true));
   }));
 
-  const C = { primary: "#015293", dark: "#0b1f3a", teal: "#0e7c86", orange: "#c8611a", grey: "#9aa5b1", light: "#c9ced6" };
+  const C = { primary: "#00a5eb", dark: "#005a8c", teal: "#00a5eb", orange: "#c8611a", grey: "#999999", light: "#d6d6d6" };
   const fmt = (v) => (v === null || v === undefined ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 }));
 
   function renderChart(el) {
     if (!window.echarts) { el.innerHTML = '<p class="muted small">Chart library unavailable offline; values are listed in the tables.</p>'; return; }
     const d = JSON.parse(el.dataset.chart);
     const chart = echarts.init(el, null, { renderer: "svg" });
-    const base = { textStyle: { fontFamily: "Inter, 'Microsoft YaHei', sans-serif" }, animation: false };
+    const base = { textStyle: { fontFamily: "'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif", color: "#333333" }, animation: false };
     let opt;
     if (d.kind === "heatmap") {
       opt = {
@@ -106,16 +119,16 @@
           const st = c.status === "SUPPRESSED" ? "Suppressed (privacy)" : c.status === "INSUFFICIENT_EVIDENCE" ? "Insufficient evidence" : (c.signals.join(" + ") || "No signal");
           return `<b>${c.label}</b><br>${st}`;
         } },
-        grid: { left: 90, right: 10, top: 10, bottom: 70 },
+        grid: { left: 10, right: 10, top: 10, bottom: 10, containLabel: true },
         xAxis: { type: "category", data: d.categories, axisLabel: { interval: 0, rotate: 30, fontSize: 11 }, splitArea: { show: true } },
         yAxis: { type: "category", data: d.regions, inverse: true, splitArea: { show: true } },
         visualMap: { type: "piecewise", show: false, dimension: 2, pieces: [
-          { value: -1, color: "#c9ced6" }, { value: -0.5, color: "#eceff3" }, { value: 0, color: "#ffffff" },
-          { value: 1, color: "#cfe0f0" }, { value: 2, color: "#7faad3" }, { value: 3, color: "#2f6fae" }, { value: 4, color: "#0b1f3a" } ] },
-        series: [{ type: "heatmap", data: d.cells.map((c) => [c.x, c.y, c.value]),
+          { value: -1, color: "#c9ced6" }, { value: -0.5, color: "#f0f0f0" }, { value: 0, color: "#ffffff" },
+          { value: 1, color: "#cdeefb" }, { value: 2, color: "#66c9f2" }, { value: 3, color: "#0090d0" }, { value: 4, color: "#005a8c" } ] },
+        series: [{ type: "heatmap", data: d.cells.map((c) => ({ value: [c.x, c.y, c.value], label: c.value >= 3 ? { color: "#ffffff" } : undefined })),
           label: { show: true, formatter: (p) => (p.value[2] === -1 ? "S" : p.value[2] === -0.5 ? "–" : p.value[2] === 0 ? "" : p.value[2]),
-            color: "#1b2a3a", fontWeight: 600 },
-          itemStyle: { borderColor: "#d9dee5", borderWidth: 1 } }],
+            color: "#000000", fontWeight: 700 },
+          itemStyle: { borderColor: "#e8e8e8", borderWidth: 1 } }],
       };
       chart.on("click", (p) => { const c = d.cells[p.dataIndex]; window.location = `/explorer?signal=emerging&region=${c.region}&category=${c.category}`; });
     } else if (d.kind === "trend") {
@@ -139,7 +152,7 @@
           { name: "Training year 1", type: "line", data: d.train1, color: C.light },
           { name: "Training year 2", type: "line", data: d.train2, color: C.grey },
           { name: "Holdout year", type: "line", data: d.holdout, color: C.primary, lineStyle: { width: 3 } },
-          { name: "Seasonal index (training mean)", type: "bar", data: d.seasonal_index, color: "rgba(14,124,134,.25)" },
+          { name: "Seasonal index (training mean)", type: "bar", data: d.seasonal_index, color: "rgba(0,165,235,.18)" },
         ],
       };
     } else if (d.kind === "peers") {
@@ -148,7 +161,7 @@
         tooltip: { valueFormatter: fmt }, grid: { left: 80, right: 40, top: 10, bottom: 30 },
         xAxis: { type: "value", name: d.metric },
         yAxis: { type: "category", data: rows.map((r) => r.region + (r.value === null ? " (S)" : "")) },
-        series: [{ type: "bar", data: rows.map((r) => ({ value: r.value, itemStyle: { color: r.self ? C.primary : "#a9bfd6" } })),
+        series: [{ type: "bar", data: rows.map((r) => ({ value: r.value, itemStyle: { color: r.self ? C.primary : "#cfcfcf" } })),
           label: { show: true, position: "right", formatter: (p) => fmt(p.value) } }],
       };
     }

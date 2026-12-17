@@ -10,56 +10,93 @@
 <script src="/static/app.js" defer></script>
 </head>
 <body>
-<div class="synthetic" role="note">{{ banner }} · No real taxpayer, agency or region is represented</div>
-<header class="topbar">
-  <a class="brand" href="/">
-    <span class="mark" aria-hidden="true">VO</span>
-    <span>
-      <span class="brand-title">VATOpportunity Agent</span><span class="trial">Trial</span><br>
-      <span class="brand-sub">Regional market-opportunity screening from aggregated VAT e-invoice data</span>
-    </span>
-  </a>
-  <div class="tools">
-    <span aria-label="Text size">Text
-      <button type="button" data-fs-set="1" aria-label="Normal text">A</button>
-      <button type="button" data-fs-set="2" aria-label="Larger text">A+</button>
-      <button type="button" data-fs-set="3" aria-label="Largest text">A++</button>
-    </span>
-    <button type="button" data-contrast-toggle aria-label="High contrast">Contrast</button>
-    {% if role == "admin" %}
-      <span class="role admin">Administrator</span>
-      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
-    {% else %}
-      <span class="role">Viewer · read only</span>
-      {% if admin_enabled %}<a class="btn-link" href="/login">Admin sign-in</a>{% endif %}
-    {% endif %}
+<div class="synthetic" role="note">{{ banner }} · no real taxpayer, agency or region is represented</div>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="/" aria-label="VATOpportunity Agent home">
+      <span class="wm-main">VAT<b>Opportunity</b></span>
+      <span class="wm-sub">Regional opportunity screening</span>
+    </a>
+    <nav class="channels" aria-label="Main">
+      {% for key, href, label in nav %}
+        <a href="{{ href }}" class="{{ 'active' if active == key else '' }}" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="masthead-tools">
+      <form class="search" method="get" action="/evidence" role="search">
+        <input type="search" name="q" placeholder="Search evidence" aria-label="Search evidence">
+      </form>
+      <a class="pill" href="/agent">Ask the agent</a>
+    </div>
   </div>
 </header>
-<div class="statusbar" role="status">
-  <span>Dataset <b>{{ dataset.name or "Bundled synthetic dataset" }}</b></span>
-  <span>Version <b>{{ store.dataset_version }}</b></span>
-  <span>Window <b>{{ windows.current[0] }} → {{ windows.current[1] }}</b> vs <b>{{ windows.reference[0] }} → {{ windows.reference[1] }}</b></span>
-  <span>Eligible rows <b>{{ "{:,}".format(qa.eligible_rows) }}</b> of {{ "{:,}".format(qa.total_rows) }}</span>
-  <span class="{{ 'llm-on' if llm.ready else '' }}">Agent <b>{{ llm.label }}</b></span>
-  {% if readonly %}<span>Mode <b>public read-only demo</b></span>{% endif %}
+<div class="datastrip" role="status">
+  <div class="datastrip-inner">
+    <span>Dataset <b>{{ dataset.name or "Bundled synthetic dataset" }}</b></span>
+    <span>Version <b>{{ store.dataset_version }}</b></span>
+    <span>Current window <b>{{ windows.current[0] }} → {{ windows.current[1] }}</b> · reference <b>{{ windows.reference[0] }} → {{ windows.reference[1] }}</b></span>
+    <span>Eligible rows <b>{{ "{:,}".format(qa.eligible_rows) }}</b> / {{ "{:,}".format(qa.total_rows) }}</span>
+    <span class="{{ 'llm-on' if llm.ready else '' }}">Agent <b>{{ llm.label }}</b></span>
+    {% if readonly %}<span class="ro">Public read-only demo</span>{% endif %}
+    <span class="account">
+      {% if role == "admin" %}
+        <b class="who admin">Administrator</b> <a href="/data">Data Management</a>
+        <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkish" type="submit">Sign out</button></form>
+      {% else %}
+        <span class="who">Viewer · read only</span>
+        {% if admin_enabled %}<a href="/login">Admin sign-in</a>{% endif %}
+      {% endif %}
+    </span>
+  </div>
 </div>
-<div class="shell">
-  <nav class="rail" aria-label="Main">
-    {% for key, href, label in nav %}
-      <a href="{{ href }}" class="{{ 'active' if active == key else '' }}" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
-    {% endfor %}
-    <p class="rail-note">Findings are screening hypotheses for human review, not policy, investment or enforcement decisions.</p>
-  </nav>
-  <main id="main">
+<div class="page {% block layout %}{% endblock %}">
+  <main id="main" class="column">
     {% block content %}{% endblock %}
   </main>
+  {% block aside %}
+  <aside class="sidebar" aria-label="Rankings and recent briefs">
+    {% block aside_top %}{% endblock %}
+    <section class="side-box">
+      <h2 class="side-title">Opportunity ranking</h2>
+      <ol class="ranklist">
+        {% for h in hot %}
+          <li><i class="rank {{ 'top' if loop.index <= 3 else '' }}">{{ loop.index }}</i>
+            <a href="/evidence/{{ h.evidence[0] }}" data-evidence="{{ h.evidence[0] }}">{{ h.label }}</a>
+            <span class="rank-tags">{{ h.signals|join(" · ") }}</span></li>
+        {% else %}<li class="muted">No candidate segment in the active dataset.</li>{% endfor %}
+      </ol>
+      <a class="more" href="/explorer">View the full explorer</a>
+    </section>
+    <section class="side-box">
+      <h2 class="side-title">Latest briefs</h2>
+      <ul class="dotlist">
+        {% for r in recent %}
+          <li><a href="/reports/{{ r.run_id }}">{{ r.question[:70] }}{{ "…" if r.question|length > 70 else "" }}</a>
+            <span class="rank-tags">{{ r.created_at }} · {{ r.outcome.replace("_", " ").lower() }} · {{ r.review }}</span></li>
+        {% else %}<li class="muted">No brief yet. Ask the agent to create one.</li>{% endfor %}
+      </ul>
+      <a class="more" href="/reports">All briefs</a>
+    </section>
+    {% block aside_extra %}{% endblock %}
+    <section class="side-box note">
+      Findings are screening hypotheses for human review, not policy, investment or enforcement decisions.
+    </section>
+  </aside>
+  {% endblock %}
 </div>
-<footer>
-  <span><b>VATOpportunity Agent</b> · prototype for the Hong Kong AI Agent Challenge</span>
-  <span>Dataset <b>{{ store.dataset_version }}</b>{% if dataset.sha256 %} · sha256 {{ dataset.sha256[:12] }}…{% endif %}</span>
-  <span>Metric version <b>{{ metric_version }}</b></span>
-  <span>Rendered {{ now }}</span>
-  <span>All figures computed by deterministic code from synthetic aggregates; cells below privacy thresholds are suppressed.</span>
+<div class="float-tools no-print" aria-label="Page tools">
+  <button type="button" data-fs-cycle title="Text size">Aa<small>Text size</small></button>
+  <button type="button" data-contrast-toggle title="High contrast">◐<small>Contrast</small></button>
+  <button type="button" onclick="window.print()" title="Print">⎙<small>Print</small></button>
+  <button type="button" data-top title="Back to top">↑<small>Top</small></button>
+</div>
+<footer class="colophon">
+  <div class="colophon-inner">
+    <span><b>VATOpportunity Agent</b> · prototype for the Hong Kong AI Agent Challenge</span>
+    <span>Dataset {{ store.dataset_version }}{% if dataset.sha256 %} · sha256 {{ dataset.sha256[:12] }}…{% endif %} · metric version {{ metric_version }}</span>
+    <span>Rendered {{ now }}</span>
+    <span>All figures are computed by deterministic code from synthetic aggregates. Cells below privacy thresholds are suppressed.</span>
+  </div>
 </footer>
 <div class="drawer-back" id="drawer-back"></div>
 <aside class="drawer" id="drawer" tabindex="-1" aria-label="Evidence detail"></aside>

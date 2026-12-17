@@ -3,6 +3,7 @@
 {% block content %}
 <div class="crumbs"><a href="/evidence">Evidence Library</a> › {{ ev.evidence_id }}</div>
 <h1>{{ region_label(ev.region) if ev.region != "ALL" else "All regions" }} · {{ category_label(ev.category) if ev.category != "ALL" else "all categories" }}</h1>
+<div class="byline"><span><b>{{ signal_label.get(ev.tool, ev.tool) }}</b></span><span>{{ ev.evidence_id }}</span><span>Dataset {{ ev.dataset_version }}</span></div>
 <section class="panel">
   {% include "_evidence_body.html" %}
 </section>

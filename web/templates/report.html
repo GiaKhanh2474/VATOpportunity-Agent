@@ -3,15 +3,17 @@
 {% block content %}
 <div class="crumbs"><a href="/reports">Reports & Review</a> › {{ run.run_id }}</div>
 <h1>{{ b.title }}</h1>
+<div class="byline"><span><b>Brief {{ run.run_id }}</b></span><span>{{ run.created_at }}</span><span>Planner {{ run.plan_source or "policy guard" }}</span><span class="badge status-{{ b.status }}">{{ b.status }}</span></div>
 <p class="no-print">
   <a class="btn secondary" href="/reports/{{ run.run_id }}/export.docx">Export DOCX</a>
   <a class="btn secondary" href="/reports/{{ run.run_id }}/export.html">Export HTML</a>
   <button class="btn secondary" type="button" onclick="window.print()">Print</button>
 </p>
-<div class="grid2">
-  <section class="panel">{% include "_brief.html" %}</section>
-  <section class="panel no-print">
-    <h2>Review</h2>
+<section class="panel">{% include "_brief.html" %}</section>
+{% endblock %}
+{% block aside_top %}
+  <section class="side-box no-print">
+    <h2 class="side-title">Review</h2>
     <p>Current status <span class="badge status-{{ b.status }}">{{ b.status }}</span></p>
     {% if role == "admin" %}
     <form method="post" action="/reports/{{ run.run_id }}/review">
@@ -26,5 +28,4 @@
       <p class="muted">Viewers can read and export briefs. Recording a decision requires administrator sign-in.</p>
     {% endif %}
   </section>
-</div>
 {% endblock %}

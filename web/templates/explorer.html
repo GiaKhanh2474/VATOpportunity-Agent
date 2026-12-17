@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Opportunity Explorer{% endblock %}
+{% block layout %}wide{% endblock %}
+{% block aside %}{% endblock %}
 {% block content %}
 <div class="crumbs"><a href="/">Overview</a> › Opportunity Explorer</div>
 <h1>Opportunity Explorer</h1>
+<div class="byline"><span><b>{{ n_candidates }}</b> candidate{{ "" if n_candidates == 1 else "s" }} for this signal</span><span>{{ rows|length }} segments in scope</span><span>Click a row to open its evidence</span></div>
 <nav class="tabs" aria-label="Signal">
   {% for key, (tool, label, fn) in signals.items() %}
     <a href="/explorer?signal={{ key }}&region={{ region }}&category={{ category }}" class="{{ 'active' if key == signal else '' }}">{{ label }}</a>
@@ -19,7 +22,6 @@
       {% for code in tax.categories|sort %}<option value="{{ code }}" {{ 'selected' if code == category else '' }}>{{ category_label(code) }}</option>{% endfor %}
     </select></div>
   <div><button class="btn secondary" type="submit">Apply</button></div>
-  <div class="muted small">{{ n_candidates }} candidate{{ '' if n_candidates == 1 else 's' }} · {{ rows|length }} segments in scope · click a row for evidence</div>
 </form>
 <table data-sortable>
   <thead><tr>

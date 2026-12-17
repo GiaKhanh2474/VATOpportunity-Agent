@@ -144,5 +144,5 @@ def make_plan(question: str, llm: LLMClient | None) -> PlanOutcome:
         except (LLMUnavailable, LLMBadOutput) as exc:
             notes.append(f"LLM unavailable ({exc}); deterministic planner used.")
     else:
-        notes.append("Local LLM not running: deterministic planner used.")
+        notes.append("Local LLM not used for this run (Quick mode or model offline): deterministic planner used.")
     return PlanOutcome(fallback_plan(question), "fallback", notes=notes)
