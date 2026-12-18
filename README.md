@@ -53,11 +53,11 @@ The public site is read-only. On your own computer the app imports Excel files o
 
 **Windows, double-click:**
 
-1. Install Python 3.12 or newer from https://www.python.org/downloads/ and tick **Add python.exe to PATH** (skip if Python is already there).
+1. Install Python 3.12, 3.13, 3.14 or 3.15 (Windows 64-bit) from https://www.python.org/downloads/ and tick **Add python.exe to PATH** (skip if Python is already there). Nothing else has to be installed.
 2. Download the [ZIP](https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip) and extract it (or `git clone` the repository).
 3. Double-click **`Run-VATOpportunity.bat`**.
 
-The first run creates `.venv` and installs the packages (about a minute with a normal connection). Later runs start in about 5 seconds. The browser opens at http://localhost:8000, or at the next free port if 8000 is taken. Keep the console window open while you use the app; close it or press Ctrl+C to stop.
+All libraries ship in `packages/`, so the app starts without an internet connection. The first run unpacks them into `.runtime` (about 20 seconds, 150 MB); later runs skip that step. The browser opens at http://localhost:8000, or at the next free port if 8000 is taken. Keep the console window open while you use the app; close it or press Ctrl+C to stop.
 
 Double-click **`Tao-Shortcut-Desktop.bat`** once to put a **VATOpportunity Agent** icon on the Desktop that starts the app. If Windows shows "Windows protected your PC", choose **More info → Run anyway**.
 
@@ -72,6 +72,12 @@ python3 -m venv .venv
 ```
 
 For development, install `requirements-dev.txt` (adds pytest) and run `uvicorn web.main:app --reload`. Copy `.env.example` to `.env` to change settings.
+
+After changing `requirements.txt`, refresh the bundled libraries: empty `packages/`, then run this once for each of 3.12, 3.13, 3.14 and 3.15 (`tests/test_run_local.py` checks that the bundle matches the pins):
+
+```powershell
+python -m pip download -r requirements.txt -d packages --only-binary=:all: --platform win_amd64 --python-version 3.15
+```
 
 ### Local LLM (optional)
 
@@ -138,6 +144,7 @@ The public demo runs on Vercel (`api/index.py`, `vercel.json`) in **read-only mo
 | `agent/` | Policy guard, plan schema, planner with scope grounding, tool registry, verifier, narrator, Ollama client, hardware probe |
 | `web/` | FastAPI app, Excel/CSV importer, dataset registry, templates (government-style layout), static assets |
 | `run_local.py`, `Run-VATOpportunity.bat`, `Tao-Shortcut-Desktop.bat` | Start the app on this computer; make a Desktop icon |
+| `packages/` | Bundled libraries (wheels) for 64-bit Windows, Python 3.12 to 3.15 |
 | `reports/export.py` | A4 DOCX brief |
 | `data/` | Generator, scenarios, bundled dataset, manifests, samples ([DATA_CARD](data/DATA_CARD.md)) |
 | `eval/` | Labelled questions and benchmark runner |
@@ -152,4 +159,4 @@ Nút **Import Excel** nằm cạnh **Ask the agent**: chọn một hoặc nhiề
 
 LLM chạy local qua Ollama, tự chọn GPU hoặc CPU. Mọi con số đều do code tính và được kiểm chứng trước khi hiển thị. Bản deploy công khai trên Vercel chỉ cho xem; import và LLM chạy khi bật app trên máy.
 
-**Bật trên máy:** tải [file ZIP](https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip), giải nén, nhấp đúp `Run-VATOpportunity.bat` (lần đầu khoảng 1 phút, các lần sau khoảng 5 giây). Nhấp đúp `Tao-Shortcut-Desktop.bat` một lần để có biểu tượng trên Desktop. Hướng dẫn chi tiết: [HUONG_DAN_CHAY_TREN_MAY.md](HUONG_DAN_CHAY_TREN_MAY.md).
+**Bật trên máy:** tải [file ZIP](https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip), giải nén, nhấp đúp `Run-VATOpportunity.bat`. Máy chỉ cần có Python 3.12–3.15; thư viện đã có sẵn trong `packages/`, không phải tải thêm gì. Nhấp đúp `Tao-Shortcut-Desktop.bat` một lần để có biểu tượng trên Desktop. Hướng dẫn chi tiết: [HUONG_DAN_CHAY_TREN_MAY.md](HUONG_DAN_CHAY_TREN_MAY.md).

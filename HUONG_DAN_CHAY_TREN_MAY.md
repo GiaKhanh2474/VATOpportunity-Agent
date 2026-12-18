@@ -2,17 +2,21 @@
 
 Bản web công khai (https://vatopportunity.vercel.app) chỉ để xem, vì Vercel chỉ nhận file tối đa 4,5 MB và không lưu file. Muốn **nhập Excel không giới hạn**, hãy bật app ngay trên máy theo hướng dẫn dưới đây (Windows).
 
-## Lần đầu: 3 bước, khoảng 2 phút
+**Chỉ cần cài Python.** Mọi thư viện đã nằm sẵn trong thư mục `packages` của app, nên không phải tải hay cài thêm gì, và bật app không cần mạng.
 
-1. **Cài Python** (bỏ qua nếu máy đã có): tải tại https://www.python.org/downloads/, chạy file cài, **tick ô "Add python.exe to PATH"**, rồi bấm *Install Now*.
-2. **Tải app:** bấm [tải file ZIP](https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip), chuột phải vào file vừa tải → *Extract All* → *Extract*.
+## Lần đầu: 3 bước
+
+1. **Cài Python** 3.12, 3.13, 3.14 hoặc 3.15, bản Windows 64-bit (bỏ qua nếu máy đã có): tải tại https://www.python.org/downloads/, chạy file cài, **tick ô "Add python.exe to PATH"**, rồi bấm *Install Now*.
+2. **Tải app:** bấm [tải file ZIP](https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip) (khoảng 140 MB vì có sẵn thư viện), chuột phải vào file vừa tải → *Extract All* → *Extract*.
 3. **Bật app:** mở thư mục vừa giải nén, nhấp đúp **`Run-VATOpportunity.bat`**.
 
-Lần đầu, app tự tạo môi trường và cài thư viện (cần mạng, khoảng 1 phút). Xong, trình duyệt tự mở **http://localhost:8000**.
+Lần đầu, app giải nén thư viện có sẵn vào thư mục `.runtime` (khoảng 150 MB), mất khoảng 20 giây. Xong, trình duyệt tự mở **http://localhost:8000**.
+
+Muốn dùng trên máy khác, chép cả thư mục app sang máy đó (USB cũng được), cài Python rồi nhấp đúp file bat.
 
 > Nếu Windows báo *"Windows protected your PC"*: bấm **More info** → **Run anyway**.
 
-## Từ lần sau: khoảng 5 giây
+## Từ lần sau: mở nhanh hơn
 
 - Nhấp đúp **`Tao-Shortcut-Desktop.bat`** một lần. Trên Desktop sẽ có biểu tượng **VATOpportunity Agent**.
 - Từ đó, mỗi lần muốn dùng chỉ cần nhấp đúp biểu tượng này (hoặc nhấp đúp `Run-VATOpportunity.bat`).
@@ -36,8 +40,9 @@ Tốc độ đo trên máy phát triển (i5-10300H, 16 GB RAM): 287.502 dòng t
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Cửa sổ báo *"Python 3.12 or newer was not found"* | Cài Python (bước 1), nhớ tick *Add python.exe to PATH*, rồi nhấp đúp lại |
-| Cửa sổ báo *"Installing the packages failed"* | Kiểm tra mạng rồi nhấp đúp lại |
+| Cửa sổ báo *"VATOpportunity Agent needs Python…"* | Máy chưa có Python phù hợp. Bấm một phím bất kỳ để mở trang tải Python, cài xong (bước 1) rồi nhấp đúp lại |
+| Cửa sổ báo *"Some files of the app are missing"* | Bạn đang mở file bat ngay trong file ZIP. Chuột phải vào ZIP → *Extract All*, rồi mở file bat trong thư mục vừa giải nén |
+| Cửa sổ báo *"Could not unpack the bundled libraries"* | Kiểm tra ổ đĩa còn trống ít nhất 200 MB và thư mục app cho phép ghi, rồi nhấp đúp lại |
 | Cổng 8000 đang bận | App tự dùng cổng kế tiếp (8001, 8002…). Địa chỉ đúng hiện trong cửa sổ đen |
 | Trình duyệt không tự mở | Mở tay địa chỉ hiện trong cửa sổ đen, thường là http://localhost:8000 |
 | Muốn agent dùng LLM cục bộ (chế độ *Thorough*) | Cài Ollama (https://ollama.com), chạy `ollama pull qwen2.5:1.5b`, rồi bật lại app. Không có Ollama thì app vẫn chạy ở chế độ *Quick* |

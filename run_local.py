@@ -2,20 +2,74 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
+import importlib.util
 import os
 import socket
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import urllib.request
 import webbrowser
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 LAUNCHER = ROOT / "Run-VATOpportunity.bat"
 SHORTCUT_NAME = "VATOpportunity Agent.lnk"
+PACKAGES = ROOT / "packages"
+RUNTIME = ROOT / ".runtime"
+
+
+def wheel_fits(wheel: Path, minor: int, platform: str) -> bool:
+    python_tags, abi, wheel_platform = wheel.stem.split("-")[-3:]
+    if wheel_platform not in ("any", platform):
+        return False
+    tags = python_tags.split(".")
+    if abi == "none":
+        return "py3" in tags
+    if abi == "abi3":
+        return any(tag.startswith("cp3") and int(tag[3:]) <= minor for tag in tags)
+    return abi == f"cp3{minor}"
+
+
+def bundled_wheels(folder: Path = PACKAGES, minor: int = sys.version_info.minor,
+                   platform: str = sysconfig.get_platform().replace("-", "_")) -> list[Path]:
+    if sysconfig.get_config_var("Py_GIL_DISABLED"):
+        return []
+    wheels = sorted(folder.glob("*.whl"))
+    fitting = [wheel for wheel in wheels if wheel_fits(wheel, minor, platform)]
+    complete = {w.name.split("-")[0] for w in wheels} == {w.name.split("-")[0] for w in fitting}
+    return fitting if complete else []
+
+
+def unpack(wheels: list[Path], runtime: Path = RUNTIME) -> Path:
+    digest = hashlib.sha1("\n".join(w.name for w in wheels).encode()).hexdigest()[:8]
+    target = runtime / f"py3{sys.version_info.minor}-{digest}"
+    done = target / "unpacked"
+    if not done.exists():
+        print("First start: unpacking the bundled libraries (no internet needed)...", flush=True)
+        for wheel in wheels:
+            with zipfile.ZipFile(wheel) as archive:
+                archive.extractall(target)
+        done.touch()
+    return target
+
+
+def use_bundled_packages() -> None:
+    wheels = bundled_wheels()
+    if wheels:
+        try:
+            sys.path.insert(0, str(unpack(wheels)))
+        except (OSError, zipfile.BadZipFile) as exc:
+            raise SystemExit(f"Could not unpack the bundled libraries into {RUNTIME}: {exc}. "
+                             "Check that the disk has 200 MB free and that the folder is writable.")
+    elif importlib.util.find_spec("uvicorn") is None:
+        raise SystemExit("The bundled libraries are for 64-bit Windows with Python 3.12 to 3.15. On another system, "
+                         "run: python -m pip install -r requirements.txt")
 
 
 def _ps_quote(text: str) -> str:
@@ -75,7 +129,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="start, wait until the app answers, then stop")
     parser.add_argument("--desktop-shortcut", action="store_true",
                         help="put a 'VATOpportunity Agent' icon on the Desktop that starts the app, then stop")
+    parser.add_argument("--can-run", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+
+    if args.can_run:
+        return 0 if bundled_wheels() else 1
 
     if args.desktop_shortcut:
         link = create_shortcut()
@@ -89,6 +147,7 @@ def main() -> int:
             print(f"Ignoring {name} so that import works on this computer.")
             os.environ.pop(name)
 
+    use_bundled_packages()
     import uvicorn
 
     port = free_port(args.host, args.port)

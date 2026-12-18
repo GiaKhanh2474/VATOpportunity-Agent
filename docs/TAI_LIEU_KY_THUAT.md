@@ -210,7 +210,7 @@ Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự ch
 | Phiên đăng nhập | `SessionMiddleware` (cookie ký bằng itsdangerous) |
 | Báo cáo | python-docx (DOCX), template Jinja (HTML) |
 | LLM | Gọi HTTP tới Ollama |
-| Biểu đồ | ECharts (CDN) |
+| Biểu đồ | ECharts 5.5.1 (kèm sẵn trong `web/static/vendor/`) |
 | Đọc và ghi Excel | python-calamine 0.10 (đọc nhanh), openpyxl 3.1 (đọc từng dòng khi thiếu RAM; tạo bản Excel của file mẫu) |
 
 17 gói phụ thuộc trực tiếp, chiếm khoảng 141 MB khi cài (riêng DuckDB, NumPy, pandas khoảng 122 MB; hai gói Excel khoảng 4 MB).
@@ -225,7 +225,7 @@ Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự ch
 | `reports/` | Nội dung brief, xuất DOCX | 100 |
 | `data/` | Bộ sinh dữ liệu, file mẫu, thẻ dữ liệu | ~300 |
 | `eval/` | Bộ câu hỏi, chạy benchmark | ~160 |
-| `tests/` | 67 test | ~670 |
+| `tests/` | 84 test | ~890 |
 
 Tổng khoảng 4.500 dòng Python, kể cả test.
 
@@ -238,9 +238,9 @@ Tổng khoảng 4.500 dòng Python, kể cả test.
 
 ### 1.4 Chạy và kiểm thử
 
-Người dùng: nhấp đúp `Run-VATOpportunity.bat` (xem [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md)). Script này tạo `.venv` nếu chưa có, chỉ cài lại thư viện khi `requirements.txt` đổi, rồi gọi `run_local.py`. `run_local.py` chọn cổng trống từ 8000, chờ `/api/health` trả lời rồi mới mở trình duyệt, chỉ nghe trên `localhost` (trừ khi truyền `--host`), và bỏ qua `VATOPP_READONLY`/`VERCEL` để nhập dữ liệu được. `--desktop-shortcut` (hoặc nhấp đúp `Tao-Shortcut-Desktop.bat`) tạo biểu tượng trên Desktop. Đường dẫn trong shortcut được ghi qua `Shell.Application`, vì `WScript.Shell` làm hỏng ký tự tiếng Việt không có trong bảng mã ANSI.
+Người dùng: nhấp đúp `Run-VATOpportunity.bat` (xem [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md)). Máy chỉ cần có Python 3.12–3.15 bản Windows 64-bit. Script tìm bản Python phù hợp (thư mục cài mặc định, `PATH`, trình chạy `py`) rồi gọi `run_local.py`. Thư viện được đóng kèm dạng wheel trong `packages/` (52 file, 136 MB, gồm cả gói phụ thuộc gián tiếp); lần đầu `run_local.py` giải nén các wheel hợp với bản Python đang dùng vào `.runtime/` và nạp từ đó, không dùng pip, không cần mạng. Nếu lần giải nén bị ngắt giữa chừng, lần mở sau tự làm lại. `run_local.py` chọn cổng trống từ 8000, chờ `/api/health` trả lời rồi mới mở trình duyệt, chỉ nghe trên `localhost` (trừ khi truyền `--host`), và bỏ qua `VATOPP_READONLY`/`VERCEL` để nhập dữ liệu được. `--desktop-shortcut` (hoặc nhấp đúp `Tao-Shortcut-Desktop.bat`) tạo biểu tượng trên Desktop. Đường dẫn trong shortcut được ghi qua `Shell.Application`, vì `WScript.Shell` làm hỏng ký tự tiếng Việt không có trong bảng mã ANSI.
 
-Đo được: trên một bản sao mới chưa có `.venv`, lần đầu (tạo môi trường, cài thư viện, khởi động) mất 49 giây; các lần sau mất 3–4 giây tới khi app trả lời.
+Đo được trên một bản sao mới, khi máy đang chạy ứng dụng nặng khác: lần đầu (giải nén và khởi động) mất 21 giây; các lần sau 8–13 giây, ngang cách cài bằng `.venv` trước đây đo cùng lúc (11–12 giây). Riêng bước chuẩn bị thư viện giảm từ 46 giây (pip, không tính thời gian tải) xuống 6 giây. App khởi động được với cả bốn bản Python 3.12–3.15 khi mọi kết nối ra ngoài bị chặn.
 
 Nhà phát triển:
 
@@ -448,7 +448,7 @@ Nhiều ứng viên "không có nhãn" là phân khúc đã được cài một 
 | Phân quyền | Không: ai dùng app cũng làm được mọi việc | Người xem / admin, đăng nhập bằng mật khẩu |
 | Nhập dữ liệu | Excel (`.xlsx`, `.xlsm`) và CSV, nhiều file một lần, không giới hạn dung lượng; nút **Import Excel** cạnh **Ask the agent**; cộng vào dữ liệu đang dùng và phân tích ngay | Chỉ CSV, một file, tối đa 50 MB, ở trang Data (admin) |
 | Duyệt brief, nhật ký | Có | Có |
-| Bật trên máy | Nhấp đúp `Run-VATOpportunity.bat` (tự tạo môi trường, tự cài thư viện); biểu tượng Desktop qua `Tao-Shortcut-Desktop.bat` | Chạy `vatopp serve` (một file .exe, không cần cài) |
+| Bật trên máy | Nhấp đúp `Run-VATOpportunity.bat` (chỉ cần có Python, thư viện kèm sẵn); biểu tượng Desktop qua `Tao-Shortcut-Desktop.bat` | Chạy `vatopp serve` (một file .exe, không cần cài) |
 | Dải cảnh báo và dải thông tin bộ dữ liệu ở đầu trang | Đã bỏ | Còn |
 | Xuất DOCX / HTML | Có (python-docx) | Có (XML tự dựng) |
 | Dòng lệnh (CLI) | Chỉ script benchmark và sinh dữ liệu | Đầy đủ: generate, qa, ask, serve, bench, llm-check |
@@ -513,11 +513,11 @@ Theo yêu cầu, chỉ bản Python được sửa; bản Rust giữ nguyên.
 | Bỏ phân quyền | Bỏ trang đăng nhập, vai trò người xem/admin, biến `VATOPP_ADMIN_*`. Mọi người dùng app đều nhập dữ liệu, đổi bộ dữ liệu và ghi quyết định duyệt được. Vẫn giữ token CSRF cho mọi form thay đổi dữ liệu và nhật ký (ghi dưới tên "web user") ([mục 7.1](#71-quyền-truy-cập)) |
 | Nhập Excel không giới hạn | `.xlsx`, `.xlsm`, `.csv`; nhiều file một lần; không giới hạn dung lượng hay số dòng; mọi sheet có đủ 13 cột ([mục 1.5](#15-nhập-excel)) |
 | Nút **Import Excel** | Cạnh **Ask the agent** ở đầu mọi trang, cạnh nút **Run** ở trang Agent và nút **Run screening** ở trang tổng quan. Mở hộp thoại nhập ngay tại chỗ; xong quay về trang Agent với số dòng đọc được từ từng file/sheet |
-| Bật trên máy | `Run-VATOpportunity.bat`, `Tao-Shortcut-Desktop.bat`, `run_local.py`, hướng dẫn [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md) ([mục 1.4](#14-chạy-và-kiểm-thử)) |
+| Bật trên máy | `Run-VATOpportunity.bat`, `Tao-Shortcut-Desktop.bat`, `run_local.py`, thư viện kèm sẵn trong `packages/` để không phải tải gì ngoài Python, hướng dẫn [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md) ([mục 1.4](#14-chạy-và-kiểm-thử)) |
 | Bản Vercel | Vẫn chỉ đọc (giới hạn 4,5 MB và không có ổ đĩa lâu dài); hộp nhập bị khóa, kèm link tải ZIP và hướng dẫn bật trên máy. File mẫu được đóng gói để tải về |
 | Giao diện | Bỏ dải cảnh báo "SYNTHETIC DATA … no real taxpayer…" và dải thông tin bộ dữ liệu ở đầu trang; thanh menu rộng hơn để chứa hai nút |
 
-Sau thay đổi, bản Python có 73 test, tất cả đều đạt.
+Sau thay đổi, bản Python có 84 test, tất cả đều đạt.
 
 ## Phụ lục. Biến môi trường
 
