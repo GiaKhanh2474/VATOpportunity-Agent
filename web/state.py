@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import io
 import json
 import os
 import threading
@@ -8,25 +7,29 @@ from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
 
-import pandas as pd
-
 from agent.orchestrator import RunResult
 from analytics.blue_ocean import rank_blue_ocean
 from analytics.config import DEFAULT_DATASET, ROOT
 from analytics.coverage import get_coverage
-from analytics.data_io import REQUIRED_COLUMNS, SchemaError, file_version, load_csv
+from analytics.data_io import SchemaError, file_version, load_csv
 from analytics.emerging import detect_emerging
 from analytics.evidence import Evidence
 from analytics.seasonal import detect_seasonal
 from analytics.store import Store
 from analytics.untapped import detect_untapped
+from web.importer import write_dataset
 
 READONLY = os.getenv("VATOPP_READONLY") == "1" or bool(os.getenv("VERCEL"))
 STATE_DIR = Path(os.getenv("VATOPP_STATE_DIR") or ("/tmp/vatopp" if os.getenv("VERCEL") else ROOT))
 DATASETS_DIR = STATE_DIR / "data" / "datasets"
 RUNS_DIR = STATE_DIR / "runs"
 SAMPLES_DIR = ROOT / "data" / "samples"
-MAX_UPLOAD_MB = 50
+ACTOR = "web user"
+READONLY_MESSAGE = ("This public demo is read-only: Vercel accepts uploads of at most 4.5 MB and keeps no files. "
+                    "To import Excel files of any size, switch datasets and record review decisions, run the app "
+                    "on your computer: download the project and double-click Run-VATOpportunity.bat.")
+RUN_LOCAL_URL = "https://github.com/GiaKhanh2474/VATOpportunity-Agent#run-it-on-your-computer"
+DOWNLOAD_URL = "https://github.com/GiaKhanh2474/VATOpportunity-Agent/archive/refs/heads/main.zip"
 _lock = threading.RLock()
 
 SIGNALS = {
@@ -139,38 +142,39 @@ def _register(path: Path, name: str, source: str, actor: str, parent: str | None
     return entry
 
 
-def import_csv(content: bytes, filename: str, mode: str, actor: str) -> dict:
+def incoming_dir() -> Path:
+    path = DATASETS_DIR / "_incoming"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def import_files(uploads: list[tuple[Path, str]], mode: str, activate_now: bool, actor: str = ACTOR) -> dict:
     if READONLY:
-        raise PermissionError("This deployment is read-only.")
-    if not filename.lower().endswith(".csv"):
-        raise SchemaError("Only .csv files are accepted.")
-    if len(content) > MAX_UPLOAD_MB * 1024 * 1024:
-        raise SchemaError(f"File is larger than {MAX_UPLOAD_MB} MB.")
-    try:
-        new = pd.read_csv(io.BytesIO(content), dtype=str, keep_default_na=False)
-    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, ValueError) as exc:
-        raise SchemaError(f"Could not parse CSV: {exc}") from exc
-    missing = [c for c in REQUIRED_COLUMNS if c not in new.columns]
-    if missing:
-        raise SchemaError(f"Missing required columns: {', '.join(missing)}")
-    new = new[REQUIRED_COLUMNS]
+        raise PermissionError(READONLY_MESSAGE)
+    if not uploads:
+        raise SchemaError("Choose at least one Excel or CSV file.")
+    labels = [Path(label).name for _, label in uploads]
     DATASETS_DIR.mkdir(parents=True, exist_ok=True)
     tmp = DATASETS_DIR / f"_upload_{os.getpid()}_{threading.get_ident()}.csv"
     parent = None
+    base = None
     if mode == "append":
         parent = load_registry()["active"]
-        base = pd.read_csv(dataset_entry(parent)["file"], dtype=str, keep_default_na=False)[REQUIRED_COLUMNS]
-        new = pd.concat([base, new], ignore_index=True)
-        name = f"{dataset_entry(parent)['name']} + {Path(filename).name}"
+        base = Path(dataset_entry(parent)["file"])
+        name = f"{dataset_entry(parent)['name']} + {', '.join(labels)}"
     else:
-        name = Path(filename).name
-    new.to_csv(tmp, index=False)
-    return _register(tmp, name, "upload-append" if mode == "append" else "upload", actor, parent)
+        name = ", ".join(labels)
+    added, sheets = write_dataset(uploads, tmp, base)
+    entry = _register(tmp, name[:200], "upload-append" if mode == "append" else "upload", actor, parent)
+    entry = {**entry, "added_rows": added, "sheets": sheets, "mode": mode}
+    if activate_now:
+        activate(entry["version"], actor)
+    return entry
 
 
 def generate_dataset(seed: int, actor: str) -> dict:
     if READONLY:
-        raise PermissionError("This deployment is read-only.")
+        raise PermissionError(READONLY_MESSAGE)
     from data.generator import generate, load_scenarios
     df, _ = generate(load_scenarios(ROOT / "data" / "scenarios.yaml"), seed=seed)
     df["invoice_id"] = df["invoice_id"].str.replace("INV-", f"INV-G{seed}-", regex=False)
@@ -182,7 +186,7 @@ def generate_dataset(seed: int, actor: str) -> dict:
 
 def activate(version: str, actor: str) -> None:
     if READONLY:
-        raise PermissionError("This deployment is read-only.")
+        raise PermissionError(READONLY_MESSAGE)
     with _lock:
         reg = load_registry()
         if not any(d["version"] == version for d in reg["datasets"]):
@@ -195,7 +199,7 @@ def activate(version: str, actor: str) -> None:
 
 def delete_dataset(version: str, actor: str) -> None:
     if READONLY:
-        raise PermissionError("This deployment is read-only.")
+        raise PermissionError(READONLY_MESSAGE)
     with _lock:
         reg = load_registry()
         entry = dataset_entry(version)
@@ -288,7 +292,7 @@ def load_reviews() -> dict:
 
 def set_review(run_id: str, status: str, opinion: str, actor: str) -> dict:
     if READONLY:
-        raise PermissionError("This deployment is read-only.")
+        raise PermissionError(READONLY_MESSAGE)
     if status not in ("Draft", "Submitted", "Approved", "Rejected"):
         raise ValueError("Unknown review status.")
     with _lock:

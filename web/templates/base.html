@@ -10,7 +10,6 @@
 <script src="/static/app.js" defer></script>
 </head>
 <body>
-<div class="synthetic" role="note">{{ banner }} · no real taxpayer, agency or region is represented</div>
 <header class="masthead">
   <div class="masthead-inner">
     <a class="wordmark" href="/" aria-label="VATOpportunity Agent home">
@@ -27,28 +26,10 @@
         <input type="search" name="q" placeholder="Search evidence" aria-label="Search evidence">
       </form>
       <a class="pill" href="/agent">Ask the agent</a>
+      <a class="pill ghost" href="/data#import" data-import-open>Import Excel</a>
     </div>
   </div>
 </header>
-<div class="datastrip" role="status">
-  <div class="datastrip-inner">
-    <span>Dataset <b>{{ dataset.name or "Bundled synthetic dataset" }}</b></span>
-    <span>Version <b>{{ store.dataset_version }}</b></span>
-    <span>Current window <b>{{ windows.current[0] }} → {{ windows.current[1] }}</b> · reference <b>{{ windows.reference[0] }} → {{ windows.reference[1] }}</b></span>
-    <span>Eligible rows <b>{{ "{:,}".format(qa.eligible_rows) }}</b> / {{ "{:,}".format(qa.total_rows) }}</span>
-    <span class="{{ 'llm-on' if llm.ready else '' }}">Agent <b>{{ llm.label }}</b></span>
-    {% if readonly %}<span class="ro">Public read-only demo</span>{% endif %}
-    <span class="account">
-      {% if role == "admin" %}
-        <b class="who admin">Administrator</b> <a href="/data">Data Management</a>
-        <form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkish" type="submit">Sign out</button></form>
-      {% else %}
-        <span class="who">Viewer · read only</span>
-        {% if admin_enabled %}<a href="/login">Admin sign-in</a>{% endif %}
-      {% endif %}
-    </span>
-  </div>
-</div>
 <div class="page {% block layout %}{% endblock %}">
   <main id="main" class="column">
     {% block content %}{% endblock %}
@@ -98,6 +79,26 @@
     <span>All figures are computed by deterministic code from synthetic aggregates. Cells below privacy thresholds are suppressed.</span>
   </div>
 </footer>
+<dialog class="import-dialog" id="import-dialog" aria-labelledby="import-title">
+  <form method="post" action="/data/import" enctype="multipart/form-data" data-busy>
+    <h2 id="import-title">Import Excel data</h2>
+    {% if readonly %}<div class="notice">{{ readonly_message }} <a href="{{ download_url }}">Download the project (ZIP)</a> · <a href="{{ run_local_url }}" target="_blank" rel="noopener">How to run it on your computer</a></div>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="back" value="/agent">
+    <p><label for="import-files">Excel workbooks (.xlsx, .xlsm) or CSV files. You can pick several files; there is no size or row limit. Every sheet whose header row has the {{ required|length }} required columns is read.</label>
+      <input id="import-files" type="file" name="files" accept="{{ accept }}" multiple required {{ "disabled" if readonly else "" }}></p>
+    <fieldset class="choice">
+      <legend>What to do with the rows</legend>
+      <label><input type="radio" name="mode" value="append" checked> Add them to the data in use</label>
+      <label><input type="radio" name="mode" value="new"> Use them as a new dataset on their own</label>
+    </fieldset>
+    <p><label class="check"><input type="checkbox" name="activate" value="1" checked> Analyse right away (the agent switches to the imported data)</label></p>
+    <p class="small muted">Required columns: <code>{{ required|join(", ") }}</code>. Dates as Excel dates or YYYY-MM-DD. <a href="/data/samples/template_invoices.xlsx">Download the Excel template</a> · <a href="/data#samples">more sample files</a></p>
+    <p class="dialog-actions"><button class="btn" type="submit" {{ "disabled" if readonly else "" }}>Import</button>
+      <button class="btn secondary" type="button" data-import-close>Cancel</button>
+      <span class="spinner">Reading every sheet and checking each row…</span></p>
+  </form>
+</dialog>
 <div class="drawer-back" id="drawer-back"></div>
 <aside class="drawer" id="drawer" tabindex="-1" aria-label="Evidence detail"></aside>
 </body>

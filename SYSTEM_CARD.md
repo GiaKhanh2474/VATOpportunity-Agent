@@ -44,17 +44,15 @@ question → policy guard → planner (local LLM or keyword rules)
 - Suppressed and missing values are shown as "—", never as zero.
 - The guard declines questions naming taxpayers, firms, seller, buyer or invoice ids.
 
-## Roles and data handling
+## Access and data handling
 
-- **Viewers** (default) can browse results, ask the agent and export briefs.
-- **Administrators** can:
-  - import CSV files, which are validated, staged and only visible after activation;
-  - generate synthetic data;
-  - activate or delete datasets;
-  - record review decisions.
-- Every administrative action is written to an audit log.
-- Admin credentials come from environment variables. Sign-in uses a constant-time comparison, a 5-attempt lockout, CSRF tokens on all admin forms and a signed session cookie.
-- The public deployment is read-only: no sign-in and no import.
+- There are no user roles or sign-in. Anyone who can reach the app can browse results, ask the agent, export briefs, import data, switch datasets and record review decisions. Run it on your own machine or a trusted network.
+- Imports accept Excel workbooks (`.xlsx`, `.xlsm`) and CSV files, several per import, with no size or row limit. Uploads are streamed to disk and read row by row. Every sheet whose header has the 13 required columns is read; each row then passes the same quality rules as the bundled data.
+- An import either joins the dataset in use or becomes a new dataset. It is activated at once unless the user unticks **Analyse right away**.
+- Every data action and review decision is written to an audit log as "web user".
+- Every form that changes data carries a CSRF token tied to a signed session cookie.
+- The public deployment is read-only: the import dialog and review form are shown but disabled, with a link to download the project. Vercel functions accept request bodies of at most 4.5 MB and keep no files, so unlimited import needs the app on the user's own computer (`Run-VATOpportunity.bat` or `python run_local.py`, which listens on `localhost` only unless told otherwise).
+- When the estimated memory for the fast Excel reader (about twice the largest sheet's uncompressed XML) exceeds a quarter of the free RAM, the importer reads the workbook row by row instead. Measured on the development laptop: 287,502 rows in 6 sheets in about 9 s; one 1,006,257-row sheet in 30 s with about 1.1 GB peak memory on the fast reader; the row-by-row reader handles about 5,600 rows/s in a few MB.
 
 ## Evaluation (`eval/results/latest.md`)
 

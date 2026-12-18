@@ -98,6 +98,16 @@
     });
   });
 
+  const importDialog = document.getElementById("import-dialog");
+  if (importDialog && typeof importDialog.showModal === "function") {
+    document.querySelectorAll("[data-import-open]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      importDialog.showModal();
+    }));
+    document.querySelectorAll("[data-import-close]").forEach((b) => b.addEventListener("click", () => importDialog.close()));
+    importDialog.addEventListener("click", (e) => { if (e.target === importDialog) importDialog.close(); });
+  }
+
   document.querySelectorAll("form[data-busy]").forEach((f) => f.addEventListener("submit", () => {
     f.classList.add("busy");
     f.querySelectorAll("button[type=submit]").forEach((b) => (b.disabled = true));

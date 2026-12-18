@@ -17,6 +17,7 @@ Tài liệu gồm hai phần. Phần A mô tả những gì hai bản dùng chun
 - Bản Python là bản gốc, ngắn hơn và dễ sửa hơn, dựa trên pandas và DuckDB. Bản Rust là bản viết lại thành một file chạy duy nhất: khởi động nhanh hơn 4,4 lần, mở trang nhanh hơn 13–34 lần, trả lời agent (Quick) nhanh hơn 8 lần và dùng ít bộ nhớ hơn 3,7 lần; đổi lại mã dài gần gấp đôi và mỗi lần sửa logic phải biên dịch lại.
 - Cho logic Rust chạy trên dữ liệu của bản Python thì mọi ứng viên, chỉ số, mã bằng chứng và điểm đánh giá **trùng khớp** với bản Python ([mục 3](#3-kiểm-tra-tương-đương-giữa-hai-bản)). Chênh lệch precision giữa hai bản là do **dữ liệu** khác nhau, không do code ([mục 5](#5-so-sánh-độ-chính-xác-của-detector)).
 - Ba lỗi tìm ra khi viết tài liệu này đã được sửa ở cả hai bản ([mục 9](#9-các-lỗi-đã-sửa-khi-lập-tài-liệu)).
+- Ngày 18/12/2026, riêng bản Python được đổi: bỏ phân quyền, nhập Excel không giới hạn qua nút **Import Excel** cạnh **Ask the agent**, có script bật app trên máy bằng một cú nhấp đúp, và bỏ hai dải thông tin ở đầu trang. Bản Rust giữ nguyên ([mục 10](#10-thay-đổi-ngày-18122026-chỉ-bản-python)). Hướng dẫn bật trên máy: [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md).
 
 ---
 
@@ -142,7 +143,7 @@ flowchart LR
 | **Đối chiếu phạm vi** | Vùng, ngành và tín hiệu trong kế hoạch phải xuất hiện trong câu hỏi. Nếu model tự thêm, kế hoạch bị thay bằng bản bám câu hỏi và vết chạy ghi lại thay đổi. Câu hỏi quá mơ hồ dẫn tới yêu cầu làm rõ |
 | **Kiểm chứng** | Mỗi chỉ số được tính lại từ công thức; tăng trưởng giá trị và tỷ lệ mua ngoài vùng được tính lại độc lập từ dữ liệu gốc. Kết quả không qua kiểm chứng bị loại |
 | **Kiểm tra lời giải thích** | Model chỉ nhận tên phân khúc và mã bằng chứng, không nhận con số. Nếu lời giải thích chứa con số chưa kiểm chứng hoặc mã bằng chứng lạ, hệ thống bỏ và dùng văn bản do code tạo |
-| **Người duyệt** | Brief luôn bắt đầu ở trạng thái *Draft*; chỉ admin ghi được quyết định *Approved* hoặc *Rejected* kèm ý kiến |
+| **Người duyệt** | Brief luôn bắt đầu ở trạng thái *Draft*; người duyệt ghi quyết định *Approved* hoặc *Rejected* kèm ý kiến (bản Python: bất kỳ ai dùng app; bản Rust: chỉ admin) |
 
 ### 6.3 Mô hình ngôn ngữ cục bộ
 
@@ -156,14 +157,20 @@ Tốc độ đo được: GPU khoảng 50–80 token/giây, chỉ CPU khoảng 1
 
 ## 7. Ứng dụng web
 
-### 7.1 Vai trò
+### 7.1 Quyền truy cập
+
+Từ ngày 18/12/2026 hai bản khác nhau ở điểm này.
+
+**Bản Python: không phân quyền.** Ai mở được app cũng dùng được mọi chức năng: xem, hỏi agent, xuất brief, nhập dữ liệu, sinh dữ liệu giả lập, kích hoạt hoặc xóa bộ dữ liệu, ghi quyết định duyệt. Không có trang đăng nhập. Mọi thao tác ghi vào nhật ký dưới tên "web user". Mỗi form thay đổi dữ liệu vẫn mang token CSRF gắn với cookie phiên đã ký, để trang khác không gửi form thay người dùng. Vì không có phân quyền, chỉ nên chạy bản này trên máy mình hoặc trong mạng tin cậy.
+
+**Bản Rust: giữ hai vai trò như cũ.**
 
 | Vai trò | Quyền |
 |---|---|
 | **Người xem** (mặc định) | Xem tổng quan, Explorer, bằng chứng, phương pháp; hỏi agent; xem và xuất brief |
 | **Admin** | Thêm: nhập CSV (kiểm tra, đưa vào hàng chờ, chỉ hiển thị sau khi kích hoạt), sinh dữ liệu giả lập, kích hoạt hoặc xóa bộ dữ liệu, ghi quyết định duyệt. Mọi thao tác ghi vào nhật ký |
 
-Mật khẩu admin chỉ lấy từ biến môi trường `VATOPP_ADMIN_PASSWORD`. Đăng nhập dùng so sánh thời gian hằng, khóa sau 5 lần sai trong 5 phút theo IP, token CSRF cho mọi form admin, cookie `HttpOnly` và `SameSite=Strict`.
+Mật khẩu admin của bản Rust chỉ lấy từ biến môi trường `VATOPP_ADMIN_PASSWORD`. Đăng nhập dùng so sánh thời gian hằng, khóa sau 5 lần sai trong 5 phút theo IP, token CSRF cho mọi form admin, cookie `HttpOnly` và `SameSite=Strict`.
 
 ### 7.2 Các trang
 
@@ -175,14 +182,17 @@ Mật khẩu admin chỉ lấy từ biến môi trường `VATOPP_ADMIN_PASSWORD
 | `/reports`, `/reports/{id}` | Danh sách brief, chi tiết, duyệt, xuất DOCX/HTML |
 | `/evidence`, `/evidence/{id}` | Thư viện bằng chứng và chi tiết có biểu đồ |
 | `/methodology` | Công thức, ngưỡng, cổng bảo mật, giới hạn |
-| `/login`, `/data` | Đăng nhập admin, quản lý dữ liệu |
+| `/data` | Quản lý dữ liệu: nhập file, sinh dữ liệu, kích hoạt/xóa bộ dữ liệu, file mẫu, nhật ký (bản Rust: chỉ admin) |
+| `/login` | Đăng nhập admin (chỉ bản Rust) |
 | `/api/health`, `/api/guard` | Kiểm tra sức khỏe, thử policy guard |
 
-Giao diện theo kiểu trang tin tức (tham khảo The Paper): thanh menu ngang, một cột đọc chính, cột phải có bảng xếp hạng cơ hội và brief gần nhất; có nút đổi cỡ chữ, tương phản cao, in và lên đầu trang. Hình mờ "SYNTHETIC DATA — DEMONSTRATION ONLY" luôn hiện.
+Giao diện theo kiểu trang tin tức (tham khảo The Paper): thanh menu ngang, một cột đọc chính, cột phải có bảng xếp hạng cơ hội và brief gần nhất; có nút đổi cỡ chữ, tương phản cao, in và lên đầu trang. Hình mờ "SYNTHETIC DATA — DEMONSTRATION ONLY" luôn hiện ở nền.
+
+Bản Rust còn hai dải ở đầu trang: dải cảnh báo "SYNTHETIC DATA — DEMONSTRATION ONLY · no real taxpayer, agency or region is represented" và dải thông tin bộ dữ liệu (Dataset, Version, Current window, Eligible rows, Agent). Bản Python đã bỏ cả hai từ 18/12/2026; thông tin bộ dữ liệu vẫn xem được ở trang Data và `/api/health`.
 
 ### 7.3 Chế độ công khai trên Vercel
 
-Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự chuyển sang chế độ chỉ đọc: không đăng nhập admin, không nhập dữ liệu, không LLM (chỉ chế độ Quick), và các lần chạy agent chỉ được giữ tạm.
+Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự chuyển sang chế độ chỉ đọc: không nhập dữ liệu, không ghi quyết định duyệt, không LLM (chỉ chế độ Quick), và các lần chạy agent chỉ được giữ tạm. Bản Rust tắt luôn đăng nhập admin. Bản Python vẫn hiện hộp nhập Excel và form duyệt nhưng khóa nút, kèm lời giải thích, link tải ZIP và link hướng dẫn bật app trên máy. Lý do kỹ thuật: hàm serverless của Vercel nhận body tối đa 4,5 MB và không có ổ đĩa lâu dài, nên dữ liệu nhập vào sẽ mất ở lần khởi động lạnh kế tiếp.
 
 ---
 
@@ -201,8 +211,9 @@ Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự ch
 | Báo cáo | python-docx (DOCX), template Jinja (HTML) |
 | LLM | Gọi HTTP tới Ollama |
 | Biểu đồ | ECharts (CDN) |
+| Đọc và ghi Excel | python-calamine 0.10 (đọc nhanh), openpyxl 3.1 (đọc từng dòng khi thiếu RAM; tạo bản Excel của file mẫu) |
 
-15 gói phụ thuộc trực tiếp, chiếm khoảng 137 MB khi cài (riêng DuckDB, NumPy, pandas khoảng 122 MB).
+17 gói phụ thuộc trực tiếp, chiếm khoảng 141 MB khi cài (riêng DuckDB, NumPy, pandas khoảng 122 MB; hai gói Excel khoảng 4 MB).
 
 ### 1.2 Cấu trúc mã
 
@@ -210,7 +221,7 @@ Khi chạy trên Vercel (biến `VERCEL` có giá trị), cả hai bản tự ch
 |---|---|---|
 | `analytics/` | Nạp dữ liệu, QA, cổng bảo mật, 4 detector, coverage, bằng chứng, `Store` (DuckDB) | ~1.000 |
 | `agent/` | Guard, kế hoạch, lập kế hoạch, đối chiếu phạm vi, điều phối, kiểm chứng, giải thích, LLM, chọn thiết bị | ~1.330 |
-| `web/` | FastAPI app, trạng thái (dữ liệu, lần chạy, duyệt, nhật ký), đăng nhập, dựng dữ liệu cho trang, 16 template | ~950 Python |
+| `web/` | FastAPI app, trạng thái (dữ liệu, lần chạy, duyệt, nhật ký), bộ nhập Excel/CSV, token CSRF, dựng dữ liệu cho trang, 15 template | ~1.150 Python |
 | `reports/` | Nội dung brief, xuất DOCX | 100 |
 | `data/` | Bộ sinh dữ liệu, file mẫu, thẻ dữ liệu | ~300 |
 | `eval/` | Bộ câu hỏi, chạy benchmark | ~160 |
@@ -227,12 +238,35 @@ Tổng khoảng 4.500 dòng Python, kể cả test.
 
 ### 1.4 Chạy và kiểm thử
 
+Người dùng: nhấp đúp `Run-VATOpportunity.bat` (xem [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md)). Script này tạo `.venv` nếu chưa có, chỉ cài lại thư viện khi `requirements.txt` đổi, rồi gọi `run_local.py`. `run_local.py` chọn cổng trống từ 8000, chờ `/api/health` trả lời rồi mới mở trình duyệt, chỉ nghe trên `localhost` (trừ khi truyền `--host`), và bỏ qua `VATOPP_READONLY`/`VERCEL` để nhập dữ liệu được. `--desktop-shortcut` (hoặc nhấp đúp `Tao-Shortcut-Desktop.bat`) tạo biểu tượng trên Desktop. Đường dẫn trong shortcut được ghi qua `Shell.Application`, vì `WScript.Shell` làm hỏng ký tự tiếng Việt không có trong bảng mã ANSI.
+
+Đo được: trên một bản sao mới chưa có `.venv`, lần đầu (tạo môi trường, cài thư viện, khởi động) mất 49 giây; các lần sau mất 3–4 giây tới khi app trả lời.
+
+Nhà phát triển:
+
 ```powershell
-uv pip --python .venv install -r requirements-dev.txt
-.venv\Scripts\python.exe -m uvicorn web.main:app --port 8000
+uv pip --python .venv\Scripts\python.exe install -r requirements-dev.txt
+.venv\Scripts\python.exe -m uvicorn web.main:app --port 8000 --reload
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe eval\run_benchmark.py --llm
 ```
+
+### 1.5 Nhập Excel
+
+- **Luồng xử lý:** `POST /data/import` nhận nhiều file. Mỗi file được ghi xuống thư mục `_incoming` theo từng khối 1 MB, nên dung lượng upload chỉ bị giới hạn bởi ổ đĩa. `web/importer.py` gộp mọi file (và bộ dữ liệu đang dùng, nếu chọn "Add to the data in use") thành một file CSV đúng 13 cột, rồi `state.import_files` đăng ký phiên bản mới qua cùng bước kiểm tra chất lượng như dữ liệu gốc. Nếu chọn "Analyse right away", bộ dữ liệu được kích hoạt ngay. Phần nặng chạy trong thread pool để server không bị chặn. File tạm bị xóa cả khi lỗi.
+- **Đọc sheet:** dòng tiêu đề được tìm trong 20 dòng đầu mỗi sheet; tên cột được chuẩn hóa (bỏ phân biệt hoa thường, dấu cách, gạch nối). Sheet không có đủ 13 cột bị bỏ qua; nếu không sheet nào đạt, thông báo lỗi nêu các cột còn thiếu của sheet gần đạt nhất. Ô ngày Excel đổi thành `YYYY-MM-DD`; số nguyên dạng `12.0` thành `12`.
+- **Chọn bộ đọc theo RAM:** ước tính bộ nhớ cần cho bộ đọc nhanh (python-calamine) bằng 2 lần dung lượng XML (chưa nén) của sheet lớn nhất cộng bảng chuỗi dùng chung. Hệ số 2 lấy từ phép đo (1,8 lần ở cả sheet 29 MB lẫn sheet 631 MB). Nếu ước tính vượt 1/4 RAM còn trống, app đọc từng dòng bằng openpyxl.
+- **Lỗi rõ ràng:** file `.xls` cũ (đề nghị lưu lại thành `.xlsx`), file hỏng, CSV không phải UTF-8, file không có dòng dữ liệu.
+
+Đo trên máy phát triển (dữ liệu tổng hợp, 13 cột):
+
+| File | Số dòng | Bộ đọc nhanh | Đọc từng dòng |
+|---|---|---|---|
+| 6 sheet, 19 MB | 287.502 | Excel→CSV 7,5 s, đỉnh +52 MB; nạp và QA thêm 1,2 s | 51 s, đỉnh bộ nhớ Python khoảng 5 MB |
+| 1 sheet, 66 MB | 1.006.257 | 30 s, đỉnh +1,1 GB; nạp và QA thêm 4,0 s | ước tính khoảng 3 phút (5.600 dòng/giây) |
+| Cả hai file qua HTTP (85 MB) | 1.293.759 | 37,6 s từ lúc gửi tới khi bộ dữ liệu được kích hoạt | |
+
+Với 1,29 triệu dòng, trang tổng quan mở lần đầu mất 1,5 s (tính sàng lọc), các trang sau dưới 0,1 s, một câu hỏi agent chế độ Quick mất 0,6 s.
 
 ## 2. Bản Rust
 
@@ -411,7 +445,11 @@ Nhiều ứng viên "không có nhãn" là phân khúc đã được cài một 
 | 4 detector, coverage, cổng bảo mật | Có | Có, cùng công thức và ngưỡng |
 | Agent: guard, đối chiếu phạm vi, kiểm chứng, kiểm tra lời giải thích | Có | Có |
 | LLM cục bộ qua Ollama, chọn GPU/CPU | Có | Có |
-| Web: người xem/admin, nhập CSV, duyệt brief, nhật ký | Có | Có, cùng đường dẫn và template |
+| Phân quyền | Không: ai dùng app cũng làm được mọi việc | Người xem / admin, đăng nhập bằng mật khẩu |
+| Nhập dữ liệu | Excel (`.xlsx`, `.xlsm`) và CSV, nhiều file một lần, không giới hạn dung lượng; nút **Import Excel** cạnh **Ask the agent**; cộng vào dữ liệu đang dùng và phân tích ngay | Chỉ CSV, một file, tối đa 50 MB, ở trang Data (admin) |
+| Duyệt brief, nhật ký | Có | Có |
+| Bật trên máy | Nhấp đúp `Run-VATOpportunity.bat` (tự tạo môi trường, tự cài thư viện); biểu tượng Desktop qua `Tao-Shortcut-Desktop.bat` | Chạy `vatopp serve` (một file .exe, không cần cài) |
+| Dải cảnh báo và dải thông tin bộ dữ liệu ở đầu trang | Đã bỏ | Còn |
 | Xuất DOCX / HTML | Có (python-docx) | Có (XML tự dựng) |
 | Dòng lệnh (CLI) | Chỉ script benchmark và sinh dữ liệu | Đầy đủ: generate, qa, ask, serve, bench, llm-check |
 | Thẻ hệ thống (`SYSTEM_CARD.md`), thẻ dữ liệu (`DATA_CARD.md`) | Có | Chưa có |
@@ -466,15 +504,30 @@ Việc đo đạc để viết tài liệu này tìm ra bốn lỗi. Cả bốn 
 
 Sau khi sửa: bản Python có 67 test, bản Rust 52 test, tất cả đều đạt.
 
+## 10. Thay đổi ngày 18/12/2026 (chỉ bản Python)
+
+Theo yêu cầu, chỉ bản Python được sửa; bản Rust giữ nguyên.
+
+| Thay đổi | Chi tiết |
+|---|---|
+| Bỏ phân quyền | Bỏ trang đăng nhập, vai trò người xem/admin, biến `VATOPP_ADMIN_*`. Mọi người dùng app đều nhập dữ liệu, đổi bộ dữ liệu và ghi quyết định duyệt được. Vẫn giữ token CSRF cho mọi form thay đổi dữ liệu và nhật ký (ghi dưới tên "web user") ([mục 7.1](#71-quyền-truy-cập)) |
+| Nhập Excel không giới hạn | `.xlsx`, `.xlsm`, `.csv`; nhiều file một lần; không giới hạn dung lượng hay số dòng; mọi sheet có đủ 13 cột ([mục 1.5](#15-nhập-excel)) |
+| Nút **Import Excel** | Cạnh **Ask the agent** ở đầu mọi trang, cạnh nút **Run** ở trang Agent và nút **Run screening** ở trang tổng quan. Mở hộp thoại nhập ngay tại chỗ; xong quay về trang Agent với số dòng đọc được từ từng file/sheet |
+| Bật trên máy | `Run-VATOpportunity.bat`, `Tao-Shortcut-Desktop.bat`, `run_local.py`, hướng dẫn [HUONG_DAN_CHAY_TREN_MAY.md](../HUONG_DAN_CHAY_TREN_MAY.md) ([mục 1.4](#14-chạy-và-kiểm-thử)) |
+| Bản Vercel | Vẫn chỉ đọc (giới hạn 4,5 MB và không có ổ đĩa lâu dài); hộp nhập bị khóa, kèm link tải ZIP và hướng dẫn bật trên máy. File mẫu được đóng gói để tải về |
+| Giao diện | Bỏ dải cảnh báo "SYNTHETIC DATA … no real taxpayer…" và dải thông tin bộ dữ liệu ở đầu trang; thanh menu rộng hơn để chứa hai nút |
+
+Sau thay đổi, bản Python có 73 test, tất cả đều đạt.
+
 ## Phụ lục. Biến môi trường
 
 | Biến | Bản | Tác dụng |
 |---|---|---|
-| `VATOPP_ADMIN_PASSWORD` | Cả hai | Mật khẩu admin; để trống là tắt đăng nhập |
-| `VATOPP_ADMIN_USER` | Cả hai | Tên đăng nhập admin, mặc định `admin` |
-| `VATOPP_SESSION_SECRET` | Python | Khóa ký cookie phiên; nếu trống thì sinh ngẫu nhiên mỗi lần khởi động |
+| `VATOPP_ADMIN_PASSWORD` | Rust | Mật khẩu admin; để trống là tắt đăng nhập. Bản Python không còn dùng |
+| `VATOPP_ADMIN_USER` | Rust | Tên đăng nhập admin, mặc định `admin`. Bản Python không còn dùng |
+| `VATOPP_SESSION_SECRET` | Python | Khóa ký cookie phiên (cookie chỉ giữ token CSRF); nếu trống thì sinh ngẫu nhiên mỗi lần khởi động |
 | `VATOPP_STATE_DIR` | Cả hai | Thư mục lưu bộ dữ liệu, lần chạy, duyệt, nhật ký |
-| `VATOPP_READONLY` | Cả hai | `1` để bật chế độ chỉ đọc |
+| `VATOPP_READONLY` | Cả hai | `1` để bật chế độ chỉ đọc (chặn nhập dữ liệu, đổi bộ dữ liệu, ghi quyết định duyệt) |
 | `VATOPP_DISABLE_LLM` | Cả hai | `1` để tắt LLM, chỉ dùng chế độ Quick |
 | `VATOPP_LLM_DEVICE` | Cả hai | `auto`, `gpu` hoặc `cpu` |
 | `VATOPP_LLM_MODEL`, `VATOPP_OLLAMA_HOST` | Cả hai | Đổi model hoặc địa chỉ Ollama |

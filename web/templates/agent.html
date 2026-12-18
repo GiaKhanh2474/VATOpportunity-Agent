@@ -4,6 +4,8 @@
 <div class="crumbs"><a href="/">Overview</a> › Agent Workspace</div>
 <h1>Agent Workspace</h1>
 <div class="byline"><span><b>Bounded agent</b>: six allow-listed tools, at most six calls</span><span>{{ llm.label }}</span></div>
+{% if msg %}<div class="notice ok">{{ msg }} <a href="/data">QA report</a></div>{% endif %}
+{% if err %}<div class="notice err">{{ err }}</div>{% endif %}
 <section class="panel">
   <form method="post" action="/agent" data-busy>
     <label for="question">Ask about regional demand, sourcing, seasonality or blue-ocean segments. Aggregates only.</label>
@@ -14,7 +16,8 @@
         <label><input type="radio" name="mode" value="quick" {{ 'checked' if mode == 'quick' or not llm.ready else '' }}><span>Quick · deterministic planner</span></label>
         <label class="{{ '' if llm.ready else 'disabled' }}" title="{{ '' if llm.ready else 'Start Ollama locally to enable' }}"><input type="radio" name="mode" value="thorough" {{ 'checked' if mode == 'thorough' and llm.ready else '' }} {{ '' if llm.ready else 'disabled' }}><span>Thorough · local LLM</span></label>
       </span>
-      <button class="btn" type="submit">Run</button><span class="spinner">Planning, running tools and verifying evidence…</span>
+      <button class="btn" type="submit">Run</button>
+      <a class="btn secondary" href="/data#import" data-import-open>Import Excel</a><span class="spinner">Planning, running tools and verifying evidence…</span>
     </p>
     <p class="small muted">The model only plans which allow-listed tools to call and drafts wording. Every number is computed by code and checked before it is shown. Questions about named firms, sellers or buyers are declined.</p>
   </form>

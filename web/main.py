@@ -12,17 +12,20 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.sessions import SessionMiddleware
 
 from agent.guard import check as guard_check
 from agent.llm import LLMClient, llm_config
 from agent.narrator import SIGNAL_LABEL, key_facts
 from agent.orchestrator import Orchestrator
-from analytics.config import ROOT, SYNTHETIC_BANNER, category_label, load_config, load_taxonomy, region_label
+from analytics.config import ROOT, category_label, load_config, load_taxonomy, region_label
 from analytics.data_io import REQUIRED_COLUMNS, SchemaError
 from analytics.evidence import Eligibility
 from reports.export import brief_docx, brief_context
-from web import auth, state, views
+from web import state, views
+from web.csrf import token as csrf_token, valid as csrf_valid
+from web.importer import ACCEPTED_SUFFIXES, check_suffix, csv_to_xlsx
 
 load_dotenv(ROOT / ".env")
 WEB = Path(__file__).resolve().parent
@@ -49,8 +52,7 @@ app.add_middleware(SessionMiddleware, secret_key=os.getenv("VATOPP_SESSION_SECRE
                    same_site="strict", https_only=bool(os.getenv("VERCEL")), max_age=8 * 3600)
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 templates = Jinja2Templates(directory=WEB / "templates")
-templates.env.globals.update(region_label=region_label, category_label=category_label, banner=SYNTHETIC_BANNER,
-                             signal_label=SIGNAL_LABEL)
+templates.env.globals.update(region_label=region_label, category_label=category_label, signal_label=SIGNAL_LABEL)
 
 EXAMPLES = [
     "Which categories in Region C show persistent growth and high external sourcing?",
@@ -60,7 +62,10 @@ EXAMPLES = [
 ]
 NAV = [("overview", "/", "Overview"), ("explorer", "/explorer", "Explorer"),
        ("agent", "/agent", "Agent"), ("reports", "/reports", "Reports"),
-       ("evidence", "/evidence", "Evidence"), ("methodology", "/methodology", "Methodology")]
+       ("evidence", "/evidence", "Evidence"), ("methodology", "/methodology", "Methodology"),
+       ("data", "/data", "Data")]
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+IMPORT_RETURN_PAGES = ("/data", "/agent")
 
 _llm: LLMClient | None = None
 _llm_status: tuple[float, dict] = (0.0, {})
@@ -97,12 +102,11 @@ def llm_status() -> dict:
 def page(request: Request, name: str, active: str, **ctx) -> HTMLResponse:
     store = state.active_store()
     entry = state.dataset_entry(store.dataset_version) or {}
-    nav = list(NAV)
-    if auth.is_admin(request):
-        nav.append(("data", "/data", "Data"))
-    base = {"request": request, "active": active, "nav": nav, "role": auth.role(request),
-            "admin_enabled": auth.admin_login_enabled(), "readonly": state.READONLY,
-            "csrf": auth.csrf_token(request), "store": store, "dataset": entry, "qa": store.qa,
+    base = {"request": request, "active": active, "nav": NAV, "readonly": state.READONLY,
+            "readonly_message": state.READONLY_MESSAGE, "run_local_url": state.RUN_LOCAL_URL,
+            "download_url": state.DOWNLOAD_URL, "required": REQUIRED_COLUMNS,
+            "accept": ",".join(ACCEPTED_SUFFIXES), "csrf": csrf_token(request), "store": store, "dataset": entry,
+            "qa": store.qa,
             "windows": store.windows, "metric_version": load_config()["metric_version"],
             "llm": llm_status(), "now": state.now(), "hot": views.hot_list(store),
             "recent": state.list_runs(5)}
@@ -110,10 +114,10 @@ def page(request: Request, name: str, active: str, **ctx) -> HTMLResponse:
     return templates.TemplateResponse(request, name, base)
 
 
-def require_admin(request: Request, token: str | None = None) -> None:
-    if not auth.is_admin(request):
-        raise HTTPException(status_code=403, detail="Administrator sign-in required.")
-    if token is not None and not auth.csrf_ok(request, token):
+def require_form(request: Request, token: str) -> None:
+    if state.READONLY:
+        raise HTTPException(status_code=403, detail=state.READONLY_MESSAGE)
+    if not csrf_valid(request, token):
         raise HTTPException(status_code=400, detail="Form expired. Reload the page and try again.")
 
 
@@ -182,10 +186,10 @@ def evidence_drawer(request: Request, evidence_id: str):
 
 
 @app.get("/agent", response_class=HTMLResponse)
-def agent_page(request: Request, run: str = ""):
+def agent_page(request: Request, run: str = "", msg: str = "", err: str = ""):
     result = state.get_run(run) if run else None
     return page(request, "agent.html", "agent", examples=EXAMPLES, run=result, question=result.question if result else "",
-                mode="thorough" if llm_status()["ready"] else "quick", findings=_findings_ctx(result))
+                mode="thorough" if llm_status()["ready"] else "quick", findings=_findings_ctx(result), msg=msg, err=err)
 
 
 def _findings_ctx(run) -> list[dict]:
@@ -225,10 +229,13 @@ def report_detail(request: Request, run_id: str):
 @app.post("/reports/{run_id}/review")
 def report_review(request: Request, run_id: str, status: str = Form(...), opinion: str = Form(""),
                   csrf: str = Form("")):
-    require_admin(request, csrf)
+    require_form(request, csrf)
     if state.get_run(run_id) is None:
         raise HTTPException(status_code=404, detail="Unknown run id.")
-    state.set_review(run_id, status, opinion, auth.actor(request))
+    try:
+        state.set_review(run_id, status, opinion, state.ACTOR)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     return RedirectResponse(f"/reports/{run_id}", status_code=303)
 
 
@@ -259,68 +266,68 @@ def methodology(request: Request):
     return page(request, "methodology.html", "methodology", **views.methodology())
 
 
-@app.get("/login", response_class=HTMLResponse)
-def login_page(request: Request, error: str = ""):
-    return page(request, "login.html", "", error=error)
-
-
-@app.post("/login")
-def login(request: Request, username: str = Form(""), password: str = Form("")):
-    if auth.locked_out(request):
-        return RedirectResponse("/login?error=locked", status_code=303)
-    if auth.try_login(request, username, password):
-        state.audit(auth.actor(request), "auth.login", {})
-        return RedirectResponse("/data", status_code=303)
-    return RedirectResponse("/login?error=invalid", status_code=303)
-
-
-@app.post("/logout")
-def logout(request: Request, csrf: str = Form("")):
-    if auth.is_admin(request) and auth.csrf_ok(request, csrf):
-        state.audit(auth.actor(request), "auth.logout", {})
-    auth.logout(request)
-    return RedirectResponse("/", status_code=303)
-
-
 @app.get("/data", response_class=HTMLResponse)
 def data_page(request: Request, msg: str = "", err: str = ""):
-    require_admin(request)
     reg = state.load_registry()
     samples = sorted(p.name for p in state.SAMPLES_DIR.glob("*.csv"))
     return page(request, "data.html", "data", reg=reg, samples=samples, audit=state.audit_tail(),
-                msg=msg, err=err, max_mb=state.MAX_UPLOAD_MB, llm_detail=llm_status().get("detail", {}),
-                llm_cfg=llm_config(), required=REQUIRED_COLUMNS)
+                msg=msg, err=err, llm_detail=llm_status().get("detail", {}), llm_cfg=llm_config())
+
+
+def _import_message(entry: dict, activated: bool) -> str:
+    qa = entry["qa"]
+    sheets = entry["sheets"]
+    read = "; ".join(sheets[:4]) + (f"; and {len(sheets) - 4} more" if len(sheets) > 4 else "")
+    status = ("It is now the active dataset, so the agent analyses it." if activated
+              else "It is staged: activate it on the Data page to analyse it.")
+    joined = (f"added to the {qa['total_rows'] - entry['added_rows']:,} rows already in use"
+              if entry["mode"] == "append" else "as a new dataset")
+    return (f"Imported {entry['added_rows']:,} rows ({read}), {joined}. Dataset {entry['version']} has "
+            f"{qa['total_rows']:,} rows; {qa['eligible_rows']:,} pass the quality rules. {status}")
 
 
 @app.post("/data/import")
-async def data_import(request: Request, file: UploadFile = File(...), mode: str = Form("new"),
-                      csrf: str = Form("")):
-    require_admin(request, csrf)
-    content = await file.read(state.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+async def data_import(request: Request, files: list[UploadFile] = File(...), mode: str = Form("append"),
+                      activate: str = Form(""), back: str = Form("/data"), csrf: str = Form("")):
+    back = back if back in IMPORT_RETURN_PAGES else "/data"
+    require_form(request, csrf)
+    saved: list[tuple[Path, str]] = []
     try:
-        entry = state.import_csv(content, file.filename or "upload.csv", mode, auth.actor(request))
+        for upload in files:
+            label = Path(upload.filename or "").name
+            if not label:
+                continue
+            suffix = check_suffix(label)
+            dest = state.incoming_dir() / f"{secrets.token_hex(8)}{suffix}"
+            with dest.open("wb") as out:
+                while chunk := await upload.read(1 << 20):
+                    out.write(chunk)
+            saved.append((dest, label))
+        entry = await run_in_threadpool(state.import_files, saved, "new" if mode == "new" else "append",
+                                        activate == "1")
     except (SchemaError, PermissionError, KeyError) as exc:
-        return RedirectResponse(f"/data?err={_q(str(exc))}", status_code=303)
-    qa = entry["qa"]
-    return RedirectResponse(f"/data?msg={_q(f'Validated {qa['total_rows']:,} rows ({qa['eligible_rows']:,} eligible) as {entry['version']}. Review the QA report, then activate.')}",
-                            status_code=303)
+        return RedirectResponse(f"{back}?err={_q(str(exc))}", status_code=303)
+    finally:
+        for path, _ in saved:
+            path.unlink(missing_ok=True)
+    return RedirectResponse(f"{back}?msg={_q(_import_message(entry, activate == '1'))}", status_code=303)
 
 
 @app.post("/data/generate")
 def data_generate(request: Request, seed: int = Form(...), csrf: str = Form("")):
-    require_admin(request, csrf)
+    require_form(request, csrf)
     if not 0 <= seed <= 1_000_000:
         return RedirectResponse(f"/data?err={_q('Seed must be between 0 and 1,000,000.')}", status_code=303)
-    entry = state.generate_dataset(seed, auth.actor(request))
+    entry = state.generate_dataset(seed, state.ACTOR)
     return RedirectResponse(f"/data?msg={_q('Generated ' + entry['version'] + '. Activate it to analyse it.')}",
                             status_code=303)
 
 
 @app.post("/data/{version}/activate")
 def data_activate(request: Request, version: str, csrf: str = Form("")):
-    require_admin(request, csrf)
+    require_form(request, csrf)
     try:
-        state.activate(version, auth.actor(request))
+        state.activate(version, state.ACTOR)
     except KeyError:
         raise HTTPException(status_code=404, detail="Unknown dataset version.")
     return RedirectResponse(f"/data?msg={_q(version + ' is now the active dataset for all users and the agent.')}",
@@ -329,21 +336,25 @@ def data_activate(request: Request, version: str, csrf: str = Form("")):
 
 @app.post("/data/{version}/delete")
 def data_delete(request: Request, version: str, csrf: str = Form("")):
-    require_admin(request, csrf)
+    require_form(request, csrf)
     try:
-        state.delete_dataset(version, auth.actor(request))
+        state.delete_dataset(version, state.ACTOR)
     except PermissionError as exc:
         return RedirectResponse(f"/data?err={_q(str(exc))}", status_code=303)
     return RedirectResponse(f"/data?msg={_q(version + ' deleted.')}", status_code=303)
 
 
 @app.get("/data/samples/{name}")
-def data_sample(request: Request, name: str):
-    require_admin(request)
+def data_sample(name: str):
     path = state.SAMPLES_DIR / name
-    if path.parent != state.SAMPLES_DIR or path.suffix != ".csv" or not path.exists():
+    source = path.with_suffix(".csv") if path.suffix == ".xlsx" else path
+    if (source.resolve().parent != state.SAMPLES_DIR.resolve() or source.suffix != ".csv"
+            or not source.is_file()):
         raise HTTPException(status_code=404, detail="Unknown sample file.")
-    return FileResponse(path, media_type="text/csv", filename=name)
+    if path.suffix == ".xlsx":
+        return Response(csv_to_xlsx(source), media_type=XLSX_MIME,
+                        headers={"Content-Disposition": f'attachment; filename="{path.name}"'})
+    return FileResponse(source, media_type="text/csv", filename=source.name)
 
 
 @app.get("/api/health")
@@ -361,4 +372,4 @@ def api_guard(q: str):
 
 def _q(text: str) -> str:
     from urllib.parse import quote
-    return quote(text[:300])
+    return quote(text[:700])

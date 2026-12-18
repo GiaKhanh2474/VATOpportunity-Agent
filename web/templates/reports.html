@@ -6,7 +6,7 @@
 <div class="crumbs">Reports & Review</div>
 <h1>Reports & Review</h1>
 <div class="byline"><span><b>{{ runs|length }}</b> brief{{ "" if runs|length == 1 else "s" }}</span><span>Draft → Submitted → Approved or Rejected</span></div>
-<p class="lede">Each agent run produces a brief. Briefs start as Draft; an administrator records a decision and an opinion. {% if readonly %}On this public demo, runs are kept only briefly and review is disabled.{% endif %}</p>
+<p class="lede">Each agent run produces a brief. Briefs start as Draft; the reviewer records a decision and an opinion on the brief page. {% if readonly %}On this public demo, runs are kept only briefly and review is disabled.{% endif %}</p>
 <table>
   <thead><tr><th>Run</th><th>Created</th><th>Question</th><th>Outcome</th><th class="num">Findings</th><th>Review</th><th>Export</th></tr></thead>
   <tbody>

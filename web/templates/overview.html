@@ -49,7 +49,8 @@
     <label for="question">Question about regional opportunities (aggregates only; firm-level questions are declined)</label>
     <textarea id="question" name="question" maxlength="1000" required placeholder="e.g. Which categories in Region C show persistent growth and high external sourcing?"></textarea>
     <input type="hidden" name="mode" value="{{ 'thorough' if llm.ready else 'quick' }}">
-    <p><button class="btn" type="submit">Run screening</button><span class="spinner">Running tools and verifying evidence…</span></p>
+    <p><button class="btn" type="submit">Run screening</button>
+      <a class="btn secondary" href="/data#import" data-import-open>Import Excel</a><span class="spinner">Running tools and verifying evidence…</span></p>
   </form>
 </section>
 {% endblock %}

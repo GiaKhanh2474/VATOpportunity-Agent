@@ -3,13 +3,14 @@
 {% block layout %}wide{% endblock %}
 {% block aside %}{% endblock %}
 {% block content %}
-<div class="crumbs">Data Management · administrator</div>
+<div class="crumbs">Data Management</div>
 <h1>Data Management</h1>
-{% if msg %}<div class="notice ok">{{ msg }}</div>{% endif %}
+{% if readonly %}<div class="notice">{{ readonly_message }} <a href="{{ download_url }}">Download the project (ZIP)</a> · <a href="{{ run_local_url }}" target="_blank" rel="noopener">How to run it on your computer</a></div>{% endif %}
+{% if msg %}<div class="notice ok">{{ msg }} <a href="/agent">Ask the agent</a></div>{% endif %}
 {% if err %}<div class="notice err">{{ err }}</div>{% endif %}
 <section class="panel">
   <h2>Datasets</h2>
-  <p class="small muted">An imported file is validated and staged first. It becomes visible to viewers and the agent only after it is activated. Every action is written to the audit log.</p>
+  <p class="small muted">Every import is validated. The active dataset is the one every page and the agent analyse; any other dataset stays staged until it is activated. Every action is written to the audit log.</p>
   <table>
     <thead><tr><th>Version</th><th>Name</th><th>Source</th><th class="num">Rows</th><th class="num">Eligible</th><th>Imported</th><th>Status</th><th>Actions</th></tr></thead>
     <tbody>
@@ -39,31 +40,37 @@
 </section>
 <div class="grid2">
 <section class="panel">
-  <h2>Import invoices (CSV)</h2>
+  <h2 id="import">Import invoices (Excel or CSV)</h2>
   <form method="post" action="/data/import" enctype="multipart/form-data" data-busy>
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <p><label for="file">CSV file, up to {{ max_mb }} MB, with the {{ required|length }} required columns</label><input id="file" type="file" name="file" accept=".csv,text/csv" required></p>
-    <p><label>Mode</label>
-      <label style="display:inline"><input type="radio" name="mode" value="new" checked> New dataset</label>
-      <label style="display:inline; margin-left:14px"><input type="radio" name="mode" value="append"> Append to the active dataset</label></p>
-    <p><button class="btn" type="submit">Validate and stage</button><span class="spinner">Validating…</span></p>
+    <input type="hidden" name="back" value="/data">
+    <p><label for="file">Excel workbooks (.xlsx, .xlsm) or CSV files, as many and as large as you need. Every sheet whose header row has the {{ required|length }} required columns is read; other sheets are skipped.</label>
+      <input id="file" type="file" name="files" accept="{{ accept }}" multiple required {{ "disabled" if readonly else "" }}></p>
+    <fieldset class="choice">
+      <legend>Mode</legend>
+      <label><input type="radio" name="mode" value="append" checked> Add to the active dataset</label>
+      <label><input type="radio" name="mode" value="new"> New dataset</label>
+    </fieldset>
+    <p><label class="check"><input type="checkbox" name="activate" value="1" checked> Activate after import</label></p>
+    <p><button class="btn" type="submit" {{ "disabled" if readonly else "" }}>Import</button><span class="spinner">Reading every sheet and checking each row…</span></p>
   </form>
   <h2>Generate a synthetic dataset</h2>
   <form method="post" action="/data/generate" data-busy>
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <p><label for="seed">Random seed (the bundled dataset uses 42)</label><input id="seed" type="number" name="seed" min="0" max="1000000" value="7" required></p>
-    <p><button class="btn secondary" type="submit">Generate and stage</button><span class="spinner">Generating 36 months of invoices…</span></p>
+    <p><button class="btn secondary" type="submit" {{ "disabled" if readonly else "" }}>Generate and stage</button><span class="spinner">Generating 36 months of invoices…</span></p>
   </form>
 </section>
 <section class="panel">
-  <h2>Sample files</h2>
+  <h2 id="samples">Sample files</h2>
+  <p class="small muted">Each sample is offered as CSV and as an Excel workbook built from the same rows.</p>
   <table><tbody>
   {% set notes = {"template_invoices.csv": "Column template with four example rows.",
-                  "sample_append_2026H1.csv": "Six more months (2026-01 to 2026-06). Use Append to extend the active dataset.",
+                  "sample_append_2026H1.csv": "Six more months (2026-01 to 2026-06). Use Add to the active dataset to extend it.",
                   "sample_dataset_seed7.csv": "A complete alternative dataset generated with seed 7. Use New dataset.",
                   "sample_with_quality_issues.csv": "Rows with duplicates, bad dates, unknown codes and non-numeric amounts. The QA report counts each exclusion.",
                   "sample_bad_schema.csv": "Missing the seller_region column. The import is rejected with a clear message."} %}
-  {% for s in samples %}<tr><td><a href="/data/samples/{{ s }}">{{ s }}</a></td><td class="small">{{ notes.get(s, "") }}</td></tr>{% endfor %}
+  {% for s in samples %}<tr><td>{{ s[:-4] }}<br><a class="small" href="/data/samples/{{ s[:-4] }}.xlsx">Excel</a> · <a class="small" href="/data/samples/{{ s }}">CSV</a></td><td class="small">{{ notes.get(s, "") }}</td></tr>{% endfor %}
   </tbody></table>
   <h3>Required columns</h3>
   <p class="small"><code>{{ required|join(", ") }}</code></p>
@@ -88,7 +95,7 @@
     {% for a in audit %}
       <tr><td>{{ a.at }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td>
           <td>{% for k, v in a.items() if k not in ("at", "actor", "action") %}{{ k }}={{ v }} {% endfor %}</td></tr>
-    {% else %}<tr><td colspan="4" class="muted">No administrative action yet.</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="4" class="muted">No data action yet.</td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
